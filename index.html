@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тести Ҳуқуқ • Курси 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            royal: {
+              950: '#060A17',
+              900: '#0D142B',
+              800: '#162247',
+              700: '#213368',
+            },
+            gold: {
+              300: '#FDE047',
+              400: '#FBBF24',
+              500: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #060A17;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(33, 51, 104, 0.6) 0%, transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(217, 119, 6, 0.18) 0%, transparent 48%),
+        linear-gradient(180deg, #060A17 0%, #0D142B 100%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Архитектурная университетская сетка фона */
+    .bg-grid-pattern {
+      background-size: 38px 38px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* 3D-сцена для 10 квадратов */
+    .perspective-stage {
+      perspective: 1300px;
+    }
+
+    /* Объёмный 3D-квадрат */
+    .tile-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+      box-shadow:
+        0 16px 30px -8px rgba(0, 0, 0, 0.75),
+        0 7px 0 #090E21,
+        0 9px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tile-3d::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, transparent 45%, rgba(0, 0, 0, 0.25) 100%);
+      pointer-events: none;
+    }
+
+    .tile-3d:hover {
+      transform: translateY(-7px) rotateX(7deg) rotateY(-5deg);
+      box-shadow:
+        0 26px 38px -10px rgba(0, 0, 0, 0.85),
+        0 11px 0 #111B3D,
+        0 16px 26px rgba(251, 191, 36, 0.22),
+        inset 0 1px 2px rgba(255, 255, 255, 0.38);
+    }
+
+    .tile-3d:active {
+      transform: translateY(3px) scale(0.97);
+      box-shadow:
+        0 6px 14px -4px rgba(0, 0, 0, 0.75),
+        0 2px 0 #090E21,
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .tile-3d.completed-perfect {
+      box-shadow:
+        0 14px 28px -8px rgba(16, 185, 129, 0.35),
+        0 7px 0 #064E3B,
+        inset 0 1px 1px rgba(167, 243, 208, 0.35);
+    }
+
+    .tile-3d.completed-partial {
+      box-shadow:
+        0 14px 28px -8px rgba(245, 158, 11, 0.32),
+        0 7px 0 #78350F,
+        inset 0 1px 1px rgba(253, 230, 138, 0.35);
+    }
+
+    .tile-3d.completed-zero {
+      box-shadow:
+        0 14px 28px -8px rgba(239, 68, 68, 0.32),
+        0 7px 0 #7F1D1D,
+        inset 0 1px 1px rgba(254, 202, 202, 0.3);
+    }
+
+    /* Стекломорфизм */
+    .glass-panel {
+      background: rgba(16, 26, 56, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    /* Анимация открытия модального окна */
+    @keyframes modalReveal {
+      0% {
+        opacity: 0;
+        transform: perspective(1000px) rotateX(-12deg) scale(0.93) translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) rotateX(0deg) scale(1) translateY(0);
+      }
+    }
+
+    .animate-modal-reveal {
+      animation: modalReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(13, 20, 43, 0.65);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.38);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern font-sans antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Уведомление Toast (вместо alert) -->
+  <div id="toast-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 max-w-md w-[92%]">
+    <div class="glass-panel border-amber-400/50 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+      <p id="toast-text" class="text-sm font-medium text-slate-100"></p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. СТАРТОВЫЙ ЭКРАН (ИМЯ + КОД ПРОФЕССИИ + ВХОД УЧИТЕЛЯ)   -->
+  <!-- ========================================================= -->
+  <section id="welcome-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+    <!-- Верхняя кнопка Кабинет преподавателя -->
+    <div class="w-full max-w-xl flex justify-end mb-4">
+      <button
+        type="button"
+        id="btn-open-teacher-login-top"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-panel hover:bg-white/10 text-amber-300 border border-amber-400/30 text-xs sm:text-sm font-semibold transition cursor-pointer shadow-lg"
+      >
+        <i class="fa-solid fa-chalkboard-user"></i>
+        <span>Кабинети омӯзгор</span>
+      </button>
+    </div>
+
+    <div class="max-w-xl w-full glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+      <!-- Декоративное свечение -->
+      <div class="absolute -top-24 -right-24 w-56 h-56 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-56 h-56 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Герб и заголовок -->
+      <div class="flex flex-col items-center text-center mb-7 relative z-10">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shadow-amber-500/20 mb-4">
+          <div class="w-full h-full bg-royal-900 rounded-[14px] flex items-center justify-center">
+            <i class="fa-solid fa-scale-balanced text-2xl sm:text-3xl text-amber-400"></i>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-amber-400/10 text-amber-300 border border-amber-400/25 mb-3">
+          <i class="fa-solid fa-graduation-cap"></i> Донишкада • Курси 2 • 2 Кредит
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">
+          Санҷиш аз фанни <span class="text-amber-400">«Ҳуқуқ»</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-md leading-relaxed">
+          Барои оғози тест <strong class="text-white">ному насаб</strong> ва <strong class="text-amber-300">коди ихтисоси</strong> худро ҳатман ворид кунед.
+        </p>
+      </div>
+
+      <!-- Форма ввода имени и кода специальности -->
+      <form id="start-form" class="space-y-4 relative z-10" novalidate>
+        <!-- Поле 1: Имя и фамилия -->
+        <div>
+          <label for="student-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 ml-1">
+            Ному насаби донишҷӯ <span class="text-rose-400">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+              <i class="fa-solid fa-user-graduate"></i>
+            </span>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="Масалан: Abubakr Zohirov"
+              autocomplete="name"
+              required
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-royal-950/85 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 transition-all text-base"
+            />
+          </div>
+        </div>
+
+        <!-- Поле 2: Код профессии (ихтисос) -->
+        <div>
+          <label for="student-specialty" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 ml-1">
+            Коди ихтисос <span class="text-rose-400">*</span>
+          </label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+              <i class="fa-solid fa-id-card-clip"></i>
+            </span>
+            <input
+              type="text"
+              id="student-specialty"
+              placeholder="Масалан: 1-400301 ё 400101"
+              required
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-royal-950/85 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 transition-all text-base"
+            />
+          </div>
+        </div>
+
+        <!-- Подсказка о блокировке без заполнения -->
+        <p id="form-requirement-hint" class="text-xs text-amber-300/90 flex items-center gap-2 px-1">
+          <i class="fa-solid fa-lock text-amber-400"></i>
+          <span>Бе ворид кардани ном ва коди ихтисос тест оғоз намешавад.</span>
+        </p>
+
+        <!-- Инфо-карточки -->
+        <div class="grid grid-cols-3 gap-2.5 text-center pt-1">
+          <div class="rounded-2xl bg-royal-950/60 border border-white/5 p-3">
+            <div class="text-amber-400 font-bold text-lg">10</div>
+            <div class="text-[11px] text-slate-400">Квадрати 3D</div>
+          </div>
+          <div class="rounded-2xl bg-royal-950/60 border border-white/5 p-3">
+            <div class="text-emerald-400 font-bold text-lg">20</div>
+            <div class="text-[11px] text-slate-400">Савол (2×10)</div>
+          </div>
+          <div class="rounded-2xl bg-royal-950/60 border border-white/5 p-3">
+            <div class="text-sky-400 font-bold text-lg">150</div>
+            <div class="text-[11px] text-slate-400">Базаи саволҳо</div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="btn-start-quiz"
+          class="w-full py-4 px-6 rounded-2xl bg-slate-700/70 text-slate-400 font-extrabold text-base sm:text-lg transition-all flex items-center justify-center gap-3 cursor-not-allowed"
+        >
+          <i id="btn-start-icon" class="fa-solid fa-lock"></i>
+          <span>Оғози тест</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. ОСНОВНОЙ ЭКРАН ТЕСТА (ШАПКА + 10 3D-КВАДРАТОВ)         -->
+  <!-- ========================================================= -->
+  <main id="quiz-screen" class="hidden min-h-screen flex flex-col max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- Шапка с данными студента и прогрессом -->
+    <header class="glass-panel rounded-3xl p-4 sm:p-5 mb-6 sm:mb-8 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Имя и код специальности -->
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-royal-700 border border-white/15 flex items-center justify-center text-amber-400 font-bold text-lg shrink-0 shadow-inner">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="display-student-name" class="text-base sm:text-lg font-bold text-white truncate">Донишҷӯ</h2>
+              <span id="display-student-specialty" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35">
+                Ихтисос: —
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                Курси 2 • Ҳуқуқ
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Ҳар як квадрати 3D-ро пахш кунед ва ба 2 саволи он ҷавоб диҳед
+            </p>
+          </div>
+        </div>
+
+        <!-- Живая статистика -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10">
+          <div class="px-3.5 py-2 rounded-2xl bg-royal-950/75 border border-white/10 text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Квадратҳо</span>
+            <span id="stat-tiles" class="text-sm sm:text-base font-extrabold text-white">0 / 10</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-royal-950/75 border border-white/10 text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400">Саволҳо</span>
+            <span id="stat-questions" class="text-sm sm:text-base font-extrabold text-sky-400">0 / 20</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-emerald-950/55 border border-emerald-500/30 text-center">
+            <span class="block text-[10px] uppercase tracking-wider text-emerald-300/80">Холҳо</span>
+            <span id="stat-score" class="text-sm sm:text-base font-extrabold text-emerald-400">0</span>
+          </div>
+          <button
+            type="button"
+            id="btn-open-teacher-login-quiz"
+            title="Кабинети омӯзгор"
+            class="px-3.5 py-2.5 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/10 text-amber-300 text-xs font-semibold transition cursor-pointer"
+          >
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Полоса прогресса -->
+      <div class="mt-4">
+        <div class="w-full h-2.5 bg-royal-950 rounded-full overflow-hidden p-0.5 border border-white/5">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 transition-all duration-500"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Сетка из 10 3D-квадратов -->
+    <section class="flex-1 flex flex-col justify-center">
+      <div id="tiles-grid" class="perspective-stage grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+        <!-- 10 3D-квадратов рендерятся через JS -->
+      </div>
+    </section>
+
+    <!-- Нижняя панель -->
+    <footer class="mt-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+        <span>База: 150 саволи расмии кафедраи «Фанҳои гуманитарӣ-иҷтимоӣ»</span>
+      </div>
+      <button id="btn-show-results-early" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold transition cursor-pointer">
+        Дидани натиҷаи ниҳоӣ <i class="fa-solid fa-trophy ml-1"></i>
+      </button>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 3. МОДАЛЬНОЕ ОКНО С 2 ВОПРОСАМИ ВНУТРИ 3D-КВАДРАТА        -->
+  <!-- ========================================================= -->
+  <div id="question-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div class="animate-modal-reveal glass-panel w-full max-w-2xl rounded-3xl p-5 sm:p-8 shadow-2xl border border-amber-400/25 my-auto relative">
+      <!-- Шапка модального окна -->
+      <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div id="modal-tile-badge" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow-lg">
+            #1
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="modal-q-step" class="text-xs font-bold uppercase tracking-wider text-amber-400">Саволи 1 аз 2</span>
+              <span id="modal-q-type-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                Як ҷавоби дуруст
+              </span>
+            </div>
+            <p id="modal-q-original-num" class="text-xs text-slate-400 mt-0.5">Савол №1 аз маҷмӯа</p>
+          </div>
+        </div>
+
+        <button id="btn-close-modal" title="Пӯшидан" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Индикатор 2 вопросов внутри квадрата -->
+      <div class="flex items-center gap-2 mb-5">
+        <div id="step-pill-1" class="flex-1 h-2 rounded-full bg-amber-400 transition-all"></div>
+        <div id="step-pill-2" class="flex-1 h-2 rounded-full bg-slate-700 transition-all"></div>
+      </div>
+
+      <!-- Текст вопроса -->
+      <div class="mb-6">
+        <h3 id="modal-question-text" class="text-lg sm:text-xl font-bold text-white leading-snug">
+          Матни савол...
+        </h3>
+      </div>
+
+      <!-- Варианты ответа -->
+      <div id="modal-options-list" class="space-y-3 mb-6"></div>
+
+      <!-- Блок обратной связи -->
+      <div id="modal-feedback" class="hidden rounded-2xl p-4 mb-5 border text-sm">
+        <div class="flex items-start gap-3">
+          <i id="modal-feedback-icon" class="fa-solid fa-circle-check text-lg mt-0.5"></i>
+          <div>
+            <p id="modal-feedback-title" class="font-bold"></p>
+            <p id="modal-feedback-desc" class="text-xs opacity-90 mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки подтверждения и перехода -->
+      <div class="flex items-center justify-end gap-3">
+        <button id="btn-confirm-answer" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition cursor-pointer">
+          Тасдиқи ҷавоб <i class="fa-solid fa-check ml-1.5"></i>
+        </button>
+
+        <button id="btn-next-in-tile" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+          <span>Саволи 2-юм</span> <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. ЭКРАН ИТОГОВЫХ РЕЗУЛЬТАТОВ СТУДЕНТА                    -->
+  <!-- ========================================================= -->
+  <section id="results-screen" class="hidden min-h-screen py-8 px-4 sm:px-6 max-w-4xl mx-auto">
+    <div class="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-amber-400/25">
+      <div class="text-center mb-8">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-xl shadow-amber-500/25 mb-4">
+          <div class="w-full h-full bg-royal-900 rounded-[22px] flex items-center justify-center">
+            <i class="fa-solid fa-award text-4xl text-amber-400"></i>
+          </div>
+        </div>
+        <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-white/10 text-amber-300 border border-amber-400/25">
+          Натиҷаи санҷиши фанни «Ҳуқуқ» • Курси 2
+        </span>
+        <h2 id="result-student-name" class="font-serif text-2xl sm:text-4xl font-extrabold text-white mt-3">
+          Донишҷӯ
+        </h2>
+        <div class="mt-2">
+          <span id="result-student-specialty" class="inline-block px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35">
+            Коди ихтисос: —
+          </span>
+        </div>
+        <p id="result-save-status" class="text-emerald-300 text-xs sm:text-sm mt-3 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Натиҷаи шумо бомуваффақият сабт карда шуд!</span>
+        </p>
+      </div>
+
+      <!-- Карточки баллов -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-5 text-center">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Ҷавобҳои дуруст</div>
+          <div id="result-score-fraction" class="text-3xl font-extrabold text-emerald-400">0 / 20</div>
+        </div>
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-5 text-center">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Фоизи азхудкунӣ</div>
+          <div id="result-percentage" class="text-3xl font-extrabold text-amber-400">0%</div>
+        </div>
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-5 text-center">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Баҳои донишгоҳӣ</div>
+          <div id="result-grade-label" class="text-2xl font-extrabold text-sky-400">—</div>
+        </div>
+      </div>
+
+      <!-- Кнопки действий -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-8">
+        <button id="btn-new-round" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-base shadow-xl shadow-amber-500/25 transition flex items-center justify-center gap-2.5 cursor-pointer">
+          <i class="fa-solid fa-shuffle"></i>
+          <span>Даври нав (20 саволи нави тасодуфӣ)</span>
+        </button>
+        <button id="btn-change-student" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-base transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-user-pen"></i>
+          <span>Донишҷӯи нав</span>
+        </button>
+      </div>
+
+      <!-- Подробный разбор всех 20 вопросов -->
+      <div>
+        <h3 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-amber-400"></i>
+          <span>Таҳлили ҷавобҳо (аз рӯи квадратҳо)</span>
+        </h3>
+        <div id="results-review-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 5. МОДАЛЬНОЕ ОКНО ВХОДА В КАБИНЕТ ПРЕПОДАВАТЕЛЯ (PIN)     -->
+  <!-- ========================================================= -->
+  <div id="teacher-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+    <div class="animate-modal-reveal glass-panel w-full max-w-md rounded-3xl p-6 sm:p-8 border border-amber-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Кабинети омӯзгор</h3>
+            <p class="text-xs text-slate-400">Рамзи дастрасиро ворид намоед</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-pin-modal" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="teacher-pin-form" class="space-y-4">
+        <div>
+          <label for="teacher-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            PIN-рамз (бо пешфарз: 19900991)
+          </label>
+          <input
+            type="password"
+            id="teacher-pin-input"
+            placeholder="••••"
+            autocomplete="off"
+            class="w-full px-4 py-3.5 rounded-2xl bg-royal-950 border border-slate-700 text-white text-center text-xl tracking-[0.4em] font-bold focus:outline-none focus:border-amber-400"
+          />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer">
+          Ворид шудан <i class="fa-solid fa-right-to-bracket ml-1.5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. ЭКРАН КАБИНЕТА ПРЕПОДАВАТЕЛЯ (ТАБЛИЦА + CSV ЭКСПОРТ)   -->
+  <!-- ========================================================= -->
+  <section id="teacher-dashboard-screen" class="hidden min-h-screen py-6 sm:py-10 px-4 sm:px-6 max-w-6xl mx-auto">
+    <div class="glass-panel rounded-3xl p-5 sm:p-8 shadow-2xl border border-amber-400/25">
+      <!-- Шапка кабинета -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 mb-6 border-b border-white/10">
+        <div class="flex items-center gap-3.5">
+          <div class="w-13 h-13 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shrink-0">
+            <div class="w-full h-full bg-royal-900 rounded-[14px] flex items-center justify-center text-amber-400 text-xl">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+          </div>
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-extrabold text-white">Кабинети омӯзгор</h2>
+            <p id="teacher-sync-badge" class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span>Натиҷаҳои донишҷӯён аз рӯи фанни «Ҳуқуқ»</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-export-csv" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Боргирии Excel (CSV)</span>
+          </button>
+          <button type="button" id="btn-clear-results" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-semibold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>Тоза кардан</span>
+          </button>
+          <button type="button" id="btn-exit-teacher" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Баромад</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Сводная статистика -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Ҳамагӣ иштирокчиён</div>
+            <div id="teacher-stat-total" class="text-2xl font-extrabold text-white">0</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Холи миёна</div>
+            <div id="teacher-stat-avg" class="text-2xl font-extrabold text-amber-400">0 / 20</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-royal-950/75 border border-white/10 p-4 flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Баҳои «Аъло (5)»</div>
+            <div id="teacher-stat-excellent" class="text-2xl font-extrabold text-emerald-400">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Поиск по имени или коду специальности -->
+      <div class="mb-5">
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input
+            type="text"
+            id="teacher-search-input"
+            placeholder="Ҷустуҷӯ аз рӯи ному насаб ё коди ихтисос..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-royal-950/80 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm"
+          />
+        </div>
+      </div>
+
+      <!-- Таблица результатов -->
+      <div class="overflow-x-auto rounded-2xl border border-white/10 bg-royal-950/60">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-white/10 bg-white/5 text-[11px] uppercase tracking-wider text-slate-300">
+              <th class="py-3.5 px-4">№</th>
+              <th class="py-3.5 px-4">Ному насаб</th>
+              <th class="py-3.5 px-4">Коди ихтисос</th>
+              <th class="py-3.5 px-4">Хол</th>
+              <th class="py-3.5 px-4">Фоиз</th>
+              <th class="py-3.5 px-4">Баҳо</th>
+              <th class="py-3.5 px-4">Сана ва вақт</th>
+            </tr>
+          </thead>
+          <tbody id="teacher-table-body" class="divide-y divide-white/5 text-sm">
+            <!-- Строки добавляются через JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: БАЗА 150 ВОПРОСОВ + 3D ДВИЖОК + КАБИНЕТ        -->
+  <!-- ========================================================= -->
+  <script type="module">
+    /**
+     * НАСТРОЙКИ ПРЕПОДАВАТЕЛЯ И ГЛОБАЛЬНОЙ БАЗЫ (FIREBASE FIRESTORE)
+     * 1. Измените пароль преподавателя ниже при желании:
+     */
+    const TEACHER_PIN = "2026";
+
+    /**
+     * 2. Чтобы результаты с телефонов всех студентов попадали в Кабинет преподавателя
+     *    через интернет, вставьте сюда данные вашего бесплатного проекта Firebase:
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    let db = null;
+    let firestoreAddDoc = null;
+    let firestoreGetDocs = null;
+    let firestoreCollection = null;
+    let firestoreQuery = null;
+    let firestoreOrderBy = null;
+
+    // Инициализация Firebase Firestore, если заполнены ключи
+    async function initCloudDatabase() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) return;
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const { getFirestore, collection, addDoc, getDocs, query, orderBy } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        const app = initializeApp(FIREBASE_CONFIG);
+        db = getFirestore(app);
+        firestoreCollection = collection;
+        firestoreAddDoc = addDoc;
+        firestoreGetDocs = getDocs;
+        firestoreQuery = query;
+        firestoreOrderBy = orderBy;
+      } catch (err) {
+        console.warn("Firebase init skipped, using localStorage fallback:", err);
+      }
+    }
+    initCloudDatabase();
+
+    /**
+     * ПОЛНАЯ БАЗА ИЗ 150 ВОПРОСОВ ИЗ ДОКУМЕНТА «тести хукук_ (2).docx»
+     */
+    const QUESTION_BANK = [
+      { id: 1, type: 1, q: "Баъди давлати мустақил гаштани Тоҷикистон кадом сохтори пояи давлатӣ мустаҳкам карда шуд?", options: ["Пояи ҳуқуқӣ", "Пояи давлатӣ", "Бозсозӣ", "Пояи ҳудудӣ"], correct: [0] },
+      { id: 2, type: 1, q: "Ф.Энгелс дар асараш пайдоиши оила моликияти хусусӣ ва давлат чанд шакли пайдошавии давлатро нишон додаст?", options: ["2 шакл", "3 шакл", "4 шакл", "5 шакл"], correct: [1] },
+      { id: 3, type: 1, q: "Ҷазои ҷиноятӣ аз тарафи кадом мақомот таъин карда мешавад?", options: ["Суд", "Прокуратура", "ШКД", "ВКД"], correct: [0] },
+      { id: 4, type: 1, q: "Кирдори хавфноки ҷамъиятиро ки барои ҳаёти инсон хатарнок аст чӣ меноманд?", options: ["Ҷиноят", "Ҷазо", "Ҳукм", "Амр"], correct: [0] },
+      { id: 5, type: 1, q: "Чамъияти аз ҷониби як ё якчанд таъсисёфта чигуна ҷамъият эътироф шудааст?", options: ["Ҷамияти шакли кушода", "Ҷамияти саҳомӣ", "Ҷамияти масъулияташ маҳдуд", "Ҷамъияти шарикӣ ва коллективӣ"], correct: [2] },
+      { id: 6, type: 1, q: "Маънои калимаи парламент чист?", options: ["Озодӣ", "Вакил", "Гуфтугу", "Рақобат"], correct: [2] },
+      { id: 7, type: 1, q: "Маоши Президентро кадом мақомоти давлатӣ муайян менамояд?", options: ["Маҷлиси миллӣ", "Маҷлиси Олӣ", "Сарвазир", "Маҷлиси намояндагон"], correct: [3] },
+      { id: 8, type: 1, q: "Маҳбусон барои ҷиноятҳои категорияи махсусан вазнин дар кадом калония адои ҷазо менамоянд?", options: ["Калонияи низомаш умумӣ", "Калонияи низомаш интизомӣ", "Калонияи низомаш маъмурӣ", "Калонияи низомаш пурзур"], correct: [3] },
+      { id: 9, type: 1, q: "Вазифаи тарбиякунанда меъёри кадом соҳаи ҳуқуқ аст?", options: ["Ҳуқуқӣ шаҳрвандӣ", "Ҳуқуқӣ иқтисодӣ", "Ҳуқуқӣ молиявӣ", "Ҳуқуқӣ ҷиноятӣ"], correct: [3] },
+      { id: 10, type: 1, q: "Ҳабси маъмурӣ ба муҳлати чанд шабонарӯз таъин карда мешавад?", options: ["15- шабонарӯз", "16- шабонарӯз", "10- шабонарӯз", "12- шабонарӯз"], correct: [0] },
+      { id: 11, type: 1, q: "Дар ҳолати мавҷуд будани фарзанди ноболиғ никоҳ дар кадом мақомот бекор карда мешавад?", options: ["Прокуратура", "ШКД", "САҲШ", "Суд"], correct: [3] },
+      { id: 12, type: 1, q: "Ҳукумати Ҷумҳурии Тоҷикистон ба кадом шохаи ҳокимияти давлатӣ мансуб аст?", options: ["Ҳокимияти қонунбарор", "Ҳокимияти Судӣ", "Ҳокимияти иҷроия", "Ҳокимияти маҳаллӣ"], correct: [2] },
+      { id: 13, type: 1, q: "Амри Президенти ҶТ аз 9.04.1997 дар бораи чӣ ба имзо расид?", options: ["Сиёсати давлатӣ", "Сиёсат ва тарбияи ҳуқуқӣ", "Сиёсати дохилии ҷавонон", "Тарбияи ҷавонон"], correct: [1] },
+      { id: 14, type: 1, q: "Асоси давлати ҳуқуқбунёдро чи ташкил медиҳад?", options: ["Демократия ва озодӣ", "Волоияти қонун", "Сиёсати давлатӣ", "Озодии шаҳрвандон"], correct: [1] },
+      { id: 15, type: 1, q: "Дар давлати ҳуқуқбунёд қонунҳоро ки қабул менамояд?", options: ["Президент", "Маҷлиси олӣ", "Сарвазир", "Суд"], correct: [1] },
+      { id: 16, type: 1, q: "Фарқияти байни ҳуқуқи инсон ва шаҳрвандро муайян намоед.", options: ["Ҳуқуқи шахсӣ", "Ҳуқуқи иқтисодӣ", "Ҳуқуқи сиёсӣ", "Ҳуқуқи иҷтимоӣ"], correct: [2] },
+      { id: 17, type: 1, q: "Аввалин мутафаккире, ки ба масъалаи худидораи маҳаллӣ таваҷҷӯҳ зоҳир кард ки буд?", options: ["Афлотун", "А.Токвил", "Ф.Энгелс", "К.Маркс"], correct: [1] },
+      { id: 18, type: 1, q: "Шумораи умумии вакилони ҷамоат дар кадом маҷлис муайян карда мешавад?", options: ["Маҷлиси вилоят", "Маҷлиси шаҳр", "Маҷлиси ҷамоат", "Маҷлиси вакилони халқ"], correct: [2] },
+      { id: 19, type: 1, q: "Ҷаласаи якуми парламенти Ҷумҳурии Тоҷикистонро баъд аз интихоботи нав ки мекушояд?", options: ["Сарвазир", "Президент", "Раиси вилоят", "Вазири маориф ва илм"], correct: [1] },
+      { id: 20, type: 1, q: "Ҳуқуқи конститутсионӣ чӣ гуна соҳаи ҳуқуқӣ аст?", options: ["Умумӣ", "Асосӣ", "Иҷтимоӣ", "Комплексӣ"], correct: [1] },
+      { id: 21, type: 1, q: "Ҳуқуқи гумрукӣ чигуна соҳаи ҳуқуқӣ аст?", options: ["Умумӣ", "Асосӣ", "Иҷтимоӣ", "Комплексӣ"], correct: [3] },
+      { id: 22, type: 1, q: "Шаклҳои идоракунии давлатӣ кадомҳоянд?", options: ["Афинагӣ, Римӣ", "Ҷумҳуриявӣ, Монархия", "Олмонӣ, Афинагӣ", "Федеративӣ, Ҷумҳуриявӣ"], correct: [1] },
+      { id: 23, type: 1, q: "Шартномаи меҳнатӣ чист?", options: ["Хоҷагии ёрирасон", "Созиши коргар ва корфармо", "Созишномаи маҳаллӣ", "Фаъолияти корманд ва давлат"], correct: [1] },
+      { id: 24, type: 1, q: "Никоҳ дар кадом мақомотҳо бекор карда мешавад?", options: ["САҲШ ва Прокуратура", "САҲШ ва Нотариус", "САҲШ ва Суд", "САҲШ ва ВКД"], correct: [2] },
+      { id: 25, type: 1, q: "Маънои калимаи моногамия чист?", options: ["Бисёрникоҳӣ", "Якканикоҳӣ", "Аз қайди никоҳ гузаштан", "Бекоркунии никоҳ"], correct: [1] },
+      { id: 26, type: 1, q: "Ҳуқуқи гражданӣ кадом муносибатҳоро ба танзим медарорад?", options: ["Муносибатҳои шахсии молумулкӣ ва ғайри молумулкӣ", "Муносибатҳои байни давлату ҳукумат ва шаҳрвандон", "Муносибатҳои байни давлату ҳукумат ва ҷамъият", "Муносибатҳои байни давлату ҳукумат ва никоҳшавандагон"], correct: [0] },
+      { id: 27, type: 1, q: "Ҳудуди ВМКБ-ро бе розигии ки тағйир додан номумкин аст?", options: ["Берозигии Маҷлиси Олӣ", "Берозигии Вакилони вилоят", "Берозигии вакилони маҷлиси намояндагон", "Берозигии шаҳрвандони вилоят"], correct: [1] },
+      { id: 28, type: 1, q: "ВМКБ дар ҳайати Тоҷикистон ба сифати кадом намуди автономия фаъолият мекунад?", options: ["Автономияи маъмурӣ", "Автономияи ҳудудӣ", "Автономияи конститутсионӣ", "Автономияи давлатӣ"], correct: [0] },
+      { id: 29, type: 1, q: "Фаъолияти якҷояи маҷлиси миллӣ ва маҷлиси намояндагон дар кадом шакл сурат мегирад?", options: ["Даъватнамоӣ", "Иҷлосия", "Қарордод", "Ташкили ҳокимият"], correct: [1] },
+      { id: 30, type: 1, q: "Ҳуқуқи гражданӣ аз чанд принсип иборат аст?", options: ["7- Принсип", "8- Принсип", "11- Принсип", "10- Принсип"], correct: [2] },
+      { id: 31, type: 1, q: "Дар ҶТ дар якҷоягӣ андозҳоро ба чанд гуруҳ ҷудо кардаанд?", options: ["2-гуруҳ", "3-гуруҳ", "4-гуруҳ", "5-гуруҳ"], correct: [0] },
+      { id: 32, type: 1, q: "Адолати судиро дар ҶТ ки амалӣ менамояд?", options: ["Прокурор", "Суд", "Муфаттиш", "Раис"], correct: [1] },
+      { id: 33, type: 1, q: "Аз моддаи 104-ум кадом қисми кодекси ҷиноятӣ оғоз мегардад?", options: ["Қисми махсус", "Қисми берунӣ", "Қисми дохилӣ", "Қисми хориҷӣ"], correct: [0] },
+      { id: 34, type: 1, q: "Кадом намуди фаъолият ташаббускорона ва зери таваккалӣ қарор дорад?", options: ["Фаъолияти давлатӣ", "Фаъолияти соҳибкорӣ", "Фаъолияти хусусӣ", "Фаъолияти шахсони воқеӣ"], correct: [1] },
+      { id: 35, type: 1, q: "Кодекси замин сарчашмаи кадом соҳаи ҳуқуқ ба ҳисоб меравад?", options: ["Ҳуқуқи соҳибкорӣ", "Ҳуқуқи экологӣ", "Ҳуқуқи гражданӣ", "Ҳуқуқи маъмурӣ"], correct: [1] },
+      { id: 36, type: 1, q: "Кадом соҳаи ҳуқуқӣ комплексӣ эътироф шудааст?", options: ["Ҳуқуқи ҷиноятӣ", "Ҳуқуқи соҳибкорӣ", "Ҳуқуқи экологӣ", "Ҳуқуқи гумрукӣ"], correct: [3] },
+      { id: 37, type: 1, q: "Кадом соҳаи ҳуқуқӣ асосӣ эътироф шудааст?", options: ["Ҳуқуқи ҷиноятӣ", "Ҳуқуқи конститутсионӣ", "Ҳуқуқи экологӣ", "Ҳуқуқи гумрукӣ"], correct: [1] },
+      { id: 38, type: 1, q: "Дар асоси кодекси меҳнат кадом намудҳои вақти корӣ муқарар карда шудааст?", options: ["Вақтбай, якумрӣ", "Доимӣ, ивазнашаванда", "Вақтбай, корбай", "Меросӣ ва изофакорӣ"], correct: [2] },
+      { id: 39, type: 1, q: "Барои донишҷӯёни шуъбаи рӯзонаи Донишгоҳу донишкада чанд мизони вақти корӣ муқарар шудааст?", options: ["1-мизон", "1,5-мизон", "0,5-мизон", "0,9 –мизон"], correct: [2] },
+      { id: 40, type: 1, q: "Кадоме аз ин рӯзҳо ҳамчун рӯзи истироҳат эълон шудааст?", options: ["10-октябр", "6-ноябр", "22-феврал", "14-май"], correct: [1] },
+      { id: 41, type: 1, q: "Кадоме аз ин рӯзҳо ҳамчун рӯзи истироҳат эълон нашудааст?", options: ["10-октябр", "6-ноябр", "22-март", "9-май"], correct: [0] },
+      { id: 42, type: 1, q: "Дар кадом шакли идоракунии давлат шоҳигарӣ меросӣ аст?", options: ["Федеративӣ", "Ҷумҳуриявӣ", "Монархия", "Демократӣ"], correct: [2] },
+      { id: 43, type: 1, q: "Шакли идоракунии давлати монархӣ чанд хел мешавад?", options: ["2 хел", "3 хел", "1 хел", "4 хел"], correct: [0] },
+      { id: 44, type: 1, q: "Кодекси ҷиноятии Ҷумҳурии Тоҷикистон кадом сол қабул шудааст?", options: ["Соли 1991", "Соли 1994", "Соли 1997", "Соли 1998"], correct: [3] },
+      { id: 45, type: 1, q: "Ҳукумати Ҷумҳурии Тоҷикистон чигуна мақомот аст?", options: ["Мақомоти қонунбарор", "Мақомоти фармонбарор", "Мақомоти олии идоракунӣ", "Мақомоти олии қонунбарор"], correct: [2] },
+      { id: 46, type: 1, q: "Шахси ҳуқуқӣ кист?", options: ["Ташкилоте ки смета ва баланс дорад", "Шахсе ки ҳуқуқу уҳдадориҳои давлатӣ дорад", "Хизматчии давлатӣ", "Воситаҳои таъсиррасонии идеологӣ"], correct: [0] },
+      { id: 47, type: 1, q: "Ҳуқуқи экологӣ аз чанд принсип иборат аст?", options: ["5-принсип", "6-принсип", "7-принсип", "9-принсип"], correct: [0] },
+      { id: 48, type: 1, q: "Муносибатҳои ҷомеавии ҷамъияту табиатро кадом соҳаи ҳуқуқ меомӯзад?", options: ["Ҳуқуқи ҷиноятӣ", "Ҳуқуқи конститутсионӣ", "Ҳуқуқи экологӣ", "Ҳуқуқи гумрукӣ"], correct: [2] },
+      { id: 49, type: 1, q: "Муносибатҳои меҳнатии корманду корфармо дар кадом шакли шартнома муқарар карда мешавад?", options: ["Шартномаи корбай", "Шартномаи вақтбай", "Шартномаи меҳнатӣ", "Шартномаи коллективӣ"], correct: [2] },
+      { id: 50, type: 1, q: "Шаклҳои сохти идоракунии давлат кадомҳоянд?", options: ["Унитарӣ, федеративӣ, конфедеративӣ", "Конфедеративӣ, ҷумҳуриявӣ, унитарӣ", "Унитарӣ, парламентӣ, конститутсионӣ", "Конститутсионӣ, қонунӣ, ҷумҳуриявӣ"], correct: [0] },
+      { id: 51, type: 1, q: "Озодии виҷдон ба кадом намуди ҳуқуқҳои шаҳрванд мансуб дониста мешавад?", options: ["Ба ҳуқуқҳои шахсӣ", "Ба ҳуқуқҳои иҷтимоӣ", "Ба ҳуқуқҳои молумулкӣ", "Ба ҳуқуқ ва озодиҳои сиёсӣ"], correct: [3] },
+      { id: 52, type: 1, q: "Шаклҳои демократияро номбар кунед.", options: ["Бевосита, бавосита (намояндагӣ)", "Сиёсӣ, ғайрисиёсӣ ва интихобӣ", "Бевосита, демократӣ, парлумонӣ", "Бавосита, ғайридавлатӣ, интихобӣ"], correct: [0] },
+      { id: 53, type: 1, q: "Аввалин давлатҳои дар Осиёи Миёна ташкилшуда кадомҳоянд?", options: ["Суғд, Бохтар, Хоразм", "Темуриён, Ҳайтолиён, Бохтар", "Сомониён, Суғдиён, Салчуқиён", "Темуриён, Ҳайтолиён, Суғд"], correct: [0] },
+      { id: 54, type: 1, q: "Асосҳои сохтори конститутсионии Тоҷикистонро номбар кунед.", options: ["Низоми сиёсӣ, иқтисодӣ, асоси сохти иҷтимоӣ ва маданӣ", "Низоми иқтисодӣ ва маърифатӣ", "Низоми иҷтимоӣ ва фарҳангӣ", "Низоми сиёсӣ ва иқтисодӣ ва маданӣ"], correct: [0] },
+      { id: 55, type: 1, q: "Ҳуқуқи маъмурӣ хамчун соҳаи мустақили ҳуқуқ доираи кадом муносибатҳоро ба танзим медарорад?", options: ["Муносибатҳои идоракунӣ", "Муносибатҳои оилавӣ", "Муносибатҳои гражданӣ", "Муносибатҳои шаҳрвандӣ"], correct: [0] },
+      { id: 56, type: 1, q: "Кадом мақомот шахсро аз ҳуқуқи падарию модарӣ маҳрум менамояд?", options: ["Мақомоти суд", "Мақомоти минтақавии милиса", "Мақомоти САҲШ ва ВКД", "Мақомоти САҲШ"], correct: [0] },
+      { id: 57, type: 1, q: "Мӯҳлати ваколати судяҳо чанд сол аст?", options: ["10 сол", "5 сол", "6 сол", "7 сол"], correct: [0] },
+      { id: 58, type: 1, q: "Давлати дунявӣ будани Ҷумҳурии Тоҷикистон чӣ маъно дорад?", options: ["Аз дин ҷудо будани давлат", "Бо дин алоқаманд будани давлат", "Дар миқёси ҷаҳон эътироф гардидан", "Муаррифии давлат дар ҷаҳон"], correct: [0] },
+      { id: 59, type: 1, q: "Ҳуқуқи интихобот ба кадом намуди ҳуқуқ дохил мешавад?", options: ["Ҳуқуқҳои сиёсӣ", "Ҳуқуқҳои шахсӣ", "Ҳуқуқ ва озодиҳои фарҳангӣ", "Ҳуқуқи фарҳангӣ"], correct: [0] },
+      { id: 60, type: 1, q: "Андозаи алимент барои як фарзанд чӣ қадар аст?", options: ["25 фоизи музди кор", "бо қарори суд муайян карда мешавад", "30 фоизи музди кор", "35 фоизи музди кор"], correct: [0] },
+      { id: 61, type: 1, q: "Назарияи психологии ҳуқуқ дар кадом давлат пайдо шудааст?", options: ["ИМА", "Фаронса", "Россия", "Миср"], correct: [2] },
+      { id: 62, type: 1, q: "Чанд нафари аъзои Маҷлиси миллиро Президент таъин менамояд?", options: ["4 нафар", "6 нафар", "8 нафар", "10 нафар"], correct: [2] },
+      { id: 63, type: 1, q: "Кӣ ҳуқуқи аъзои якумраии Маҷлиси миллӣ шуданро дорад?", options: ["Собиқ сарвазир", "Собиқ Президент", "Собиқ раиси вилоят", "Собиқ Вазир"], correct: [1] },
+      { id: 64, type: 1, q: "Дар Тоҷикистон ки баёнгари соҳибихтиёрӣ ва сарчашмаи ягонаи ҳокимияти давлатӣ аст?", options: ["Халқ", "Президент", "Сарвазир", "Ҷамъият"], correct: [0] },
+      { id: 65, type: 1, q: "Дар мурофиаи судӣ кӣ ба сифати айбдоркунандаи давлатӣ баромад мекунад?", options: ["Прокурор", "Суд", "Милитсия", "Адвокат"], correct: [0] },
+      { id: 66, type: 1, q: "Маънои калимаи кодекс чист?", options: ["Комплекси ҷиноятӣ", "Маҷмуаи қонунбарорӣ", "Маҷмуи қонунҳо", "Ҷиноят ва ҷазо"], correct: [2] },
+      { id: 67, type: 1, q: "Дар давлати монархияи конститутсионӣ ҳуқуқи шоҳ ба воситаи чӣ маҳдуд мегардад?", options: ["Қонун", "Парламент", "Конститутсия", "Ҳуқуқ"], correct: [2] },
+      { id: 68, type: 1, q: "Баъд аз фавти Президент то интихоби роҳбари нав вазифаи роҳбари давлатро муваққатан кӣ иҷро менамояд?", options: ["Сарвазир", "Раиси маҷлиси миллӣ", "Раиси маҷлиси Олӣ", "Раиси маҷлиси намояндагон"], correct: [1] },
+      { id: 69, type: 1, q: "Давлатҳои монархӣ ба чанд намуд тақсим мешавад?", options: ["Монархияи мутлақ, монархияи маҳдуд", "Ҷумҳурии президентӣ, ҷумҳурии парламентарӣ", "Унитарӣ, федеративӣ, конфедеративӣ", "Демократӣ, ғайридемократӣ"], correct: [0] },
+      { id: 70, type: 1, q: "Сабабҳои асосии пайдоиши давлатро номбар кунед.", options: ["Пайдоиши давлати Рим, пайдоиши давлати Афина, пайдоиши моликияти хусусӣ", "Афзоиши ҳосилнокии меҳнат, пайдоиши моликияти хусусӣ, тақсимоти синфии ҷамъият", "Пайдоиши давлати олмониҳо, тақсимоти синфии ҷамъият, пайдоиши давлати Афина", "Афзоиши ҳосилнокии меҳнат, тақсимоти синфии ҷамъият"], correct: [1, 3] },
+      { id: 71, type: 1, q: "Тавсифи аломатҳои давлатро нишон диҳед.", options: ["Андозҳо, маҷбуркунии легалӣ, моликияти хусусӣ", "Истиқлолият, қаламрав, андозҳо, маҷбуркунии легалӣ", "Унитарӣ, федеративӣ, монархия, президентӣ", "Монархия, монархияи мутлақ, монархияи маҳдуд, ҷумҳурӣ"], correct: [1] },
+      { id: 72, type: 1, q: "Вазифаҳои асосии ҳуқуқ аз чиҳо иборат аст?", options: ["Вазифаи ҳифзкунии ҳуқуқ, вазифаи статикӣ, вазифаи динамикӣ", "Вазифаи танзимкунандаи ҳуқуқ, вазифаи ҳифзкунии ҳуқуқ, вазифаи статикӣ, вазифаи динамикӣ", "Вазифаи танзимкунандаи ҳуқуқ, вазифаи ҳифзкунии ҳуқуқ, вазифаи динамикӣ", "Вазифаи танзимкунандаи ҳуқуқ, вазифаи статикӣ, вазифаи динамикӣ"], correct: [1] },
+      { id: 73, type: 1, q: "Хусусиятҳои давлати ҳуқуқбунёд аз чиҳо иборат аст?", options: ["1. Арзиши олӣ доштани инсон ва ҳуқуқу озодиҳои ӯ. 2. Масъулияти тарафайни давлат ва шахс. 3. Таҷзияи ҳокимияти давлатӣ.", "1. Волоият ва ҳукмронии ҳуқуқ, қонун дар ҷомеа ва давлат. 2. Арзиши олӣ доштани инсон ва ҳуқуқу озодиҳои ӯ. 3. Масъулияти тарафайни давлат ва шахс. 4. Таҷзияи ҳокимияти давлатӣ.", "1. Волоият ва ҳукмронии ҳуқуқ, қонун дар ҷомеа ва давлат. 2. Масъулияти тарафайни давлат ва шахс. 3. Таҷзияи ҳокимияти давлатӣ.", "1. Масъулияти тарафайни давлат ва шахс. 2. Таҷзияи ҳокимияти давлатӣ. 3. Волоияти қонун"], correct: [1] },
+      { id: 74, type: 1, q: "Кадом боби Конститутсияи ҶТ ба ҳуқуқ ва озодиҳои инсон ва шаҳрванд бахшида шудааст?", options: ["Ҳамаи бобҳои Конститутсияи ҶТ", "Боби 2-уми Конститутсияи ҶТ", "Боби 1-уми Конститутсияи ҶТ", "Боби 3-юми Конститутсияи ҶТ"], correct: [1] },
+      { id: 75, type: 1, q: "Конститутсия ҶТ аз чанд боб, чанд модда иборат аст?", options: ["Конститутсия ҶТ аз 15 боб, 120 модда иборат аст.", "Конститутсия ҶТ аз 10 боб, 100 модда иборат аст.", "Конститутсия ҶТ аз 10 боб, 110 модда иборат аст.", "Конститутсия ҶТ аз 10 боб, 105 модда иборат аст."], correct: [1] },
+      { id: 76, type: 1, q: "Вазифаҳои Президенти Ҷумҳурии Тоҷикистонро нишон диҳед.", options: ["1. Сарвари давлат. 2. Раиси ҳукумат. 3. Сарфармондеҳи қувваҳои мусаллаҳи ҶТ. 4. Раиси Шӯрои амният", "1. Сарвари давлат. 2. Раиси ҳукумат. 3. Сарфармондеҳи қувваҳои мусаллаҳи ҶТ. 4. Раиси Маҷлиси Миллӣ", "1. Сарвари давлат. 2. Раиси ҳукумат. 3. Раиси Шӯрои амният", "1. Раиси Ҳукумат. 2. Сарфармондеҳи қувваҳои мусаллаҳи ҶТ. 3. Раиси Шӯрои амният. 4. Раиси Маҷлиси Миллӣ"], correct: [0] },
+      { id: 77, type: 1, q: "Ҳамагӣ дар Тоҷикистон чанд маротиба ва кадом солҳо конститутсияҳо қабул карда шудаанд?", options: ["чор маротиба: 1925, 1931, 1935, 1940", "се маротиба: 1931, 1978, 1994", "панҷ маротиба: 1929, 1931, 1937, 1978, 1994", "ду маротиба: 1929, 1994"], correct: [2] },
+      { id: 78, type: 1, q: "Кадом боби конститутсияи соли 1994 Ҷумҳурии Тоҷикистон ба асосҳои сохтори конститутсионии он бахшида шудааст?", options: ["Боби якум", "Боби сеюм", "Боби ҳаштум", "Боби шашум"], correct: [0] },
+      { id: 79, type: 1, q: "Кадоме аз ин мансабдорони олии давлатӣ бевосита аз ҷониби халқ интихоб карда мешаванд?", options: ["Сарвазир", "Раиси Маҷлиси Миллӣ", "Президент", "Раиси маҷлиси Намояндагон"], correct: [2] },
+      { id: 80, type: 1, q: "Маҷлиси Миллӣ аз чанд нафар аъзоён иборат аст?", options: ["аз 33 нафар", "аз 25 нафар", "аз 30 нафар", "аз 23 нафар"], correct: [0] },
+      { id: 81, type: 1, q: "Маҷлиси намояндагони Маҷлиси Олии Ҷумҳурии Тоҷикистон аз чанд нафар вакил иборат аст?", options: ["аз 41 вакил", "аз 63 вакил", "аз 23 вакил", "аз 33 вакил"], correct: [1] },
+      { id: 82, type: 1, q: "Ҳуқуқи меҳнати Ҷумҳурии Тоҷикистон аз чанд қисм иборат аст?", options: ["Аз панҷ қисм", "Аз ду қисм", "Аз се қисм", "Аз чор қисм"], correct: [1] },
+      { id: 83, type: 1, q: "Ҳуқуқ ба меҳнат дар кадом моддаи Конститутсияи Ҷумҳурии Тоҷикистон муқаррар карда шудааст?", options: ["Дар моддаи 35-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 36-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 37-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 38-уми Конститутсияи Ҷумҳурии Тоҷикистон."], correct: [0] },
+      { id: 84, type: 1, q: "Ҳуқуқ ба истироҳат дар кадом моддаи Конститутсияи Ҷумҳурии Тоҷикистон муқаррар карда шудааст?", options: ["Дар моддаи 35-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 37-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 36-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 38-уми Конститутсияи Ҷумҳурии Тоҷикистон."], correct: [1] },
+      { id: 85, type: 1, q: "Тарафҳои шартномаи меҳнатиро нишон диҳед.", options: ["Шахси воқеӣ, шахси ҳуқуқӣ, давлат", "Корфармо ва корманд", "Шаҳрванди ҶТ, шаҳрванди хориҷӣ, шахси бешаҳрванд", "Корфармо, корманд, шаҳрванди ҶТ"], correct: [1] },
+      { id: 86, type: 1, q: "Кодекси меҳнати ҶТ аз чанд боб, чанд модда иборат аст?", options: ["Кодекси меҳнати ҶТ аз 15 боб, 271 модда иборат аст.", "Кодекси меҳнати ҶТ аз 19 боб, 271 модда иборат аст.", "Кодекси меҳнати ҶТ аз 18 боб, 227 модда иборат аст.", "Кодекси меҳнати ҶТ аз 20 боб, 270 модда иборат аст."], correct: [1] },
+      { id: 87, type: 1, q: "Шартномаи меҳнатӣ дар чанд шакл баста мешавад?", options: ["Дар се шакл баста мешавад.", "Дар панҷ шакл баста мешавад.", "Дар ду шакл баста мешавад: шифоҳӣ, хаттӣ.", "Дар як шакл баста мешавад."], correct: [2] },
+      { id: 88, type: 1, q: "Ҳуқуқи оилавӣ дар кадом моддаи Конститутсияи Ҷумҳурии Тоҷикистон муқаррар карда шудааст?", options: ["Дар моддаи 35-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 33-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 34-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 32-уми Конститутсияи Ҷумҳурии Тоҷикистон."], correct: [1] },
+      { id: 89, type: 1, q: "Шартҳои бастани никоҳро нишон диҳед.", options: ["1.Розигии никоҳшавандагон. 2.Ба синни никоҳӣ расидани никоҳшавандагон. 3.Ҷой надоштани монеаҳои ақди никоҳ. 4.Розигии падару модарон.", "1.Розигии никоҳшавандагон. 2.Ба синни никоҳӣ расидани никоҳшавандагон. 3.Ҷой надоштани монеаҳои ақди никоҳ.", "1.Ба синни никоҳӣ расидани никоҳшавандагон. 2.Ҷой надоштани монеаҳои ақди никоҳ.", "1.Розигии никоҳшавандагон. 2.Ба синни никоҳӣ расидани никоҳшавандагон."], correct: [1] },
+      { id: 90, type: 1, q: "Дар кадом ҳолат никоҳ аз тарафи САҲШ бекор карда мешавад?", options: ["Аз ҳамин никоҳ мавҷуд набудани фарзанди ноболиғ, ҷой надоштани баҳси молу мулки умумии зану шавҳар", "Ҳангоми розӣ будани зану шавҳар, аз ҳамин никоҳ мавҷуд набудани фарзанди ноболиғ, ҷой надоштани баҳси молу мулки умумии зану шавҳар", "Ҳангоми розӣ будани зану шавҳар, аз ҳамин никоҳ мавҷуд набудани фарзанди ноболиғ", "Ҳангоми розӣ будани зану шавҳар, аз ҳамин никоҳ мавҷуд набудани фарзанди ноболиғ, ҷой надоштани баҳси молу мулки умумии зану шавҳар, ҳангоми рози будани падару модар"], correct: [1] },
+      { id: 91, type: 1, q: "Субъектони ҳуқуқи гражданиро нишон диҳед.", options: ["Шаҳрвандони ҶТ, шаҳрвандони хориҷӣ, шахсони бетабаа", "Шахсони воқеӣ, шахсони ҳуқуқӣ, давлат", "Раиси ҷамоат, шахсони воқеӣ, шахсони ҳуқуқӣ", "Давлат, шаҳрвандони ҶТ, шаҳрвандони хориҷӣ, шахсони бетабаа"], correct: [1] },
+      { id: 92, type: 1, q: "Сарчашмаҳои ҳуқуқи гражданиро нишон диҳед.", options: ["Кодекси замини ҶТ, Кодекси ҷангали ҶТ, Кодекси оилаи ҶТ", "Конститутсияи ҶТ, Кодекси граждании ҶТ қисми 1 (30.06.1999), Кодекси граждании ҶТ қисми 2 (11.12.1999), Кодекси граждании ҶТ қисми 3 (30.11.2004)", "Кодекси граждании ҶТ, Кодекси андози ҶТ, Кодекси меҳнати ҶТ", "Конститутсияи ҶТ, Кодекси замини ҶТ, Кодекси ҷангали ҶТ"], correct: [1] },
+      { id: 93, type: 1, q: "Кодекси граждании ҶТ аз чанд қисм иборат аст?", options: ["Аз ду қисм", "Аз се қисм", "Аз панҷ қисм", "Аз шаш қисм"], correct: [1] },
+      { id: 94, type: 1, q: "Низоми хизмати давлатӣ аз чиҳо иборат аст?", options: ["Хизмати давлатии шаҳрвандӣ, хизмати давлатии мақомоти ҳифзи ҳуқуқ, хизмати давлатии ҳарбӣ", "Хизмати давлатии мақомоти ҳифзи ҳуқуқ, хизмати давлатии ҳарбӣ", "Хизмати давлатии ҳарбӣ, хизмати давлатии шаҳрвандӣ", "Хизмати давлатии шаҳрвандӣ, хизмати давлатии мақомоти ҳифзи ҳуқуқ"], correct: [0] },
+      { id: 95, type: 1, q: "Намудҳои меъёрҳои маъмурию ҳуқуқӣ аз нуқтаи назари доираи амалашон чанд хел мешавад?", options: ["Умумиҷумҳуриявӣ, байнисоҳавӣ, соҳавӣ, маҳаллӣ, дохилидастгоҳӣ", "Умумиҷумҳуриявӣ, байнисоҳавӣ, соҳавӣ", "Байнисоҳавӣ, маҳаллӣ, дохилидастгоҳӣ", "Умумиҷумҳуриявӣ, маҳаллӣ, дохилидастгоҳӣ"], correct: [0] },
+      { id: 96, type: 1, q: "Намудҳои меъёрҳои маъмурию ҳуқуқӣ аз рӯи мазмун ва усули таъсиррасонӣ чанд хел мешавад?", options: ["Салоҳиятдоркунанда, тавсиядиҳанда, ҳавасмандкунанда.", "Ӯҳдадоркунанда, манъкунанда, салоҳиятдоркунанда, тавсиядиҳанда, ҳавасмандкунанда.", "Ӯҳдадоркунанда, манъкунанда, салоҳиятдоркунанда.", "Манъкунанда, салоҳиятдоркунанда, ҳавасмандкунанда."], correct: [1] },
+      { id: 97, type: 1, q: "Намудҳои меъёрҳои маъмурию ҳуқуқӣ аз нигоҳи характери умумӣ доштанашон чанд хел мешавад?", options: ["Моддӣ, мурофиавӣ, иқтисодӣ", "Моддӣ, мурофиавӣ", "Моддӣ, мурофиавӣ, сиёсӣ", "Мурофиавӣ, иҷтимоӣ, иқтисодӣ"], correct: [1] },
+      { id: 98, type: 1, q: "Намудҳои муроҷиати шаҳрвандон чанд хел мешавад?", options: ["Аризаҳо, шикоятҳо", "Таклифҳо, шикоятҳо, аризаҳо", "Саволномаҳо, пешниҳодҳо, шикоятҳо", "Саволномаҳо, шикоятҳо"], correct: [1] },
+      { id: 99, type: 1, q: "Кодекси ҳуқуқвайронкунии маъмурии ҶТ аз чанд боб, чанд модда иборат аст?", options: ["Аз 40 боб, 691 модда иборат аст.", "Аз 51 боб, 853 модда иборат аст", "Аз 42 боб, 732 модда иборат аст", "Аз 51 боб, 733 модда иборат аст"], correct: [0] },
+      { id: 100, type: 1, q: "Вазифаҳои ҳуқуқи ҷиноятӣ аз чанд қисм иборат аст?", options: ["1. Тарбиякунанда. 2. Ҳифзкунанда.", "1. Ҳифзкунанда. 2. Пешгирикунанда. 3. Тарбиякунанда.", "1. Пешгирикунанда. 2. Тарбиякунанда.", "1. Намуди ҷазо. 2. Ҳадди ҷазо. 3. Андозаи ҷазо."], correct: [1] },
+      { id: 101, type: 1, q: "Сарчашмаҳои ҳуқуқи экологиро нишон диҳед.", options: ["Конститутсияи ҶТ, Кодекси меҳнат, Кодекси оила.", "Конститутсияи ҶТ, Кодекси об, Кодекси замин, Кодекси ҷангал, Амру фармонҳои Президент", "Конститутсияи ҶТ, Кодекси андоз, Кодекси замин", "Конститутсияи ҶТ, Кодекси граждании ҶТ, Кодекси фазои ҳавоӣ"], correct: [1] },
+      { id: 102, type: 1, q: "Нисбати вайронкуниҳои меъёрҳои экологӣ чанд намуди ҷавобгарӣ пешбинӣ шудааст?", options: ["1. Ҷавобгарии интизомӣ. 2. Ҷавобгарии гражданӣ. 3. Ҷавобгарии маъмурӣ.", "1. Ҷавобгарии интизомӣ. 2. Ҷавобгарии гражданӣ. 3. Ҷавобгарии маъмурӣ. 4. Ҷавобгарии ҷиноятӣ.", "1. Ҷавобгарии интизомӣ. 2. Ҷавобгарии маъмурӣ. 3. Ҷавобгарии ҷиноятӣ.", "1. Ҷавобгарии гражданӣ. 2. Ҷавобгарии маъмурӣ. 3. Ҷавобгарии ҷиноятӣ."], correct: [1] },
+      { id: 103, type: 1, q: "Дар кадом моддаи Конститутсияи ҶТ масъалаҳои ҳуқуқи экологӣ муқаррар карда шудааст?", options: ["Дар моддаи 13-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 12-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 15-уми Конститутсияи Ҷумҳурии Тоҷикистон.", "Дар моддаи 14-уми Конститутсияи Ҷумҳурии Тоҷикистон."], correct: [0] },
+      { id: 104, type: 1, q: "Андозҳо дар Ҷумҳурии Тоҷикистон ба чанд намуд ҷудо мешаванд?", options: ["Андозҳои ҷумҳурӣ, андозҳои ноҳиявӣ", "Андозҳои байналхалқӣ, андозҳои байналмилалӣ", "Андозҳои умумидавлатӣ, андозҳои маҳаллӣ", "Андозҳои маҳаллӣ, андозҳо аз фоида"], correct: [2] },
+      { id: 105, type: 1, q: "Сарчашмаҳои ҳуқуқи гумрукиро нишон диҳед.", options: ["Конститутсияи ҶТ, Кодекси замин, Кодекси фазои ҳавоӣ", "Конститутсияи ҶТ, Кодекси гумрукии ҶТ аз 03.12.2004, Қонуни ҶТ “Дар бораи танзими асъор ва назорати асъорӣ, Қонуни ҶТ “Дар бораи пардохтҳои гумрукӣ, Қонуни ҶТ “Дар бораи шартномаи (полиси) суғурта”", "Конститутсияи ҶТ, Кодекси ҳуқуқвайронкунии маъмурӣ, Кодекси об", "Кодекси об, Кодекси ҷангал, Кодекси ҳуқуқвайронкунии маъмурӣ"], correct: [1] },
+      { id: 106, type: 2, q: "Сабабҳои ба вуҷуд омадани давлатро нишон диҳед.", options: ["Зиддият", "Моликияти хусусӣ", "Синфҳои оштинопазир", "Тараққиёти ҷамъият"], correct: [0, 1, 2] },
+      { id: 107, type: 2, q: "Шохаҳои ҳокимияти давлатӣ дар Тоҷикистон кадомҳоянд?", options: ["Ҳокимияти иҷроия", "Ҳокимияти сиёсӣ", "Ҳокимияти қонунбарор", "Хокимияти судӣ"], correct: [0, 2, 3] },
+      { id: 108, type: 2, q: "Ф.Энгелс кадом шаклҳои классикии бавуҷудоии давлатро нишон дода буд?", options: ["Афинагӣ", "Хусусӣ", "Римӣ", "Олмонӣ"], correct: [0, 2, 3] },
+      { id: 109, type: 2, q: "Кадом солҳо ба конститутсияи ҶТ тағйиру иловаҳо ворид карда шуданд?", options: ["Соли 1995", "Соли 1999", "Соли 2003", "Соли 2016"], correct: [1, 2, 3] },
+      { id: 110, type: 2, q: "Кадоме аз ин вазифаҳоро Президент иҷро менамояд?", options: ["Сарфармондеҳи қувваҳои мусаллаҳи Тоҷикистон", "Амнияти миллиро таъсис медиҳад", "Раиси ҷамоатро ба кор таъин мекунад", "Ба гурезагон сарпаноҳ медиҳад"], correct: [0, 1, 3] },
+      { id: 111, type: 2, q: "Ба Конститутсияи Тоҷикистон кадоме аз ин соҳаҳои ҳуқуқ сарчашмаи асосӣ ҳисоб меёбад?", options: ["Ҳуқуқи сиёсӣ", "Конститутсия", "Қонунҳои конститутсионӣ", "Ҳуқуқи шаҳрвандӣ"], correct: [2, 3] },
+      { id: 112, type: 2, q: "Нишонаҳои асосии давлати ҳуқуқбунёдро муайян намоед.", options: ["Волоияти қонун", "Мустақилият", "Тамаддун", "Ҷамъият"], correct: [0, 1] },
+      { id: 113, type: 2, q: "Чигуна ташкилот шахси ҳуқуқӣ эътироф шудааст?", options: ["Ташкилоте, ки смета ва баланс дорад", "Ташкилоте, ки молу мулки алоҳида дорад", "Ташкилоте, ки сармоя дорад", "Ташкилоти ғайритиҷоратӣ"], correct: [0, 1] },
+      { id: 114, type: 2, q: "Намудҳои ҷазои маъмуриро муайян намоед.", options: ["Ҷарима", "Аз озоди маҳрум кардан", "Ҳабси маъмурӣ", "Маҳдудияти озодӣ"], correct: [0, 2] },
+      { id: 115, type: 2, q: "Фаъолияти соҳибкорӣ чигуна фаъолият аст?", options: ["Ташаббускорона", "Мустақилона", "Ғайриқонунӣ", "Субъекти фаъолият"], correct: [0, 1] },
+      { id: 116, type: 2, q: "Мақомоти ҳифзи ҳуқуқ дар ҶТ кадомҳоянд?", options: ["Суд", "Прокуратура", "Ҳукумат", "Ҳокимияти давлатӣ"], correct: [0, 1] },
+      { id: 117, type: 2, q: "Палатаҳои Маҷлиси Олии Тоҷикистонро муайян намоед.", options: ["Маҷлиси Миллӣ", "Маҷлиси умумӣ", "Маҷлиси вилоятӣ", "Маҷлиси Намояндагон"], correct: [0, 3] },
+      { id: 118, type: 2, q: "Кадом солҳо дар ҶТ Конститутсия қабул карда шудааст?", options: ["1929", "1931", "1994", "1924"], correct: [0, 1, 2] },
+      { id: 119, type: 2, q: "Кадом кодексҳо сарчашмаи ҳуқуқи экологӣ эътироф шудааст?", options: ["Кодекси об", "Кодекси замин", "Кодекси ҷангал", "Кодекси ҷиноятӣ"], correct: [0, 1, 2] },
+      { id: 120, type: 2, q: "Суд дар фаъолияти худ мустақил буда танҳо ба чӣ итоат мекунад?", options: ["Қонун", "Конститутсия", "Сарвазир", "Фармонҳо"], correct: [0, 1] },
+      { id: 121, type: 2, q: "Кадом мутафаккирон оиди пайдоиши давлати ҳуқуқбунёд ақидаҳои худро баён намуда буданд?", options: ["Ҳ.Шерозӣ", "Афлотун", "Арасту", "Ленин"], correct: [1, 2] },
+      { id: 122, type: 2, q: "Усулҳои асосии вазъи ҳуқуқии инсон ва шаҳрванд кадомҳоянд?", options: ["Дахлнопазирии ҳуқуқҳо", "Баробарҳуқуқии шаҳрвандон", "Ниҳоди ҳуқуқӣ", "Нобаробарии шаҳрвандон"], correct: [0, 1] },
+      { id: 123, type: 2, q: "Сарчашмаҳои ҳуқуқи конститутсиониро муайян намоед.", options: ["Конститутсия", "Қонунҳои конститутсионӣ", "Кодекси ҷиноӣ", "Кодекси замин"], correct: [0, 1] },
+      { id: 124, type: 2, q: "Субъектони шартномаи меҳнатиро муайян созед.", options: ["Корманд", "Корфармо", "Ҳукумат", "Раиси вилоят"], correct: [0, 1] },
+      { id: 125, type: 2, q: "Қисми махсуси ҳуқуқи меҳнат аз руи кадом меъёрҳо танзим карда мешавад?", options: ["Вақти корӣ", "Вақти истироҳат", "Музди маош", "Коллективи соҳибкорон"], correct: [0, 1, 2] },
+      { id: 126, type: 2, q: "Дар моддаҳои чандуми конститутсия озодии фаъолияти меҳнатӣ нишон дода шудааст?", options: ["Моддаи 35", "Моддаи 37", "Моддаи 40", "Моддаи 42"], correct: [0, 1] },
+      { id: 127, type: 2, q: "Намудҳои рухсатии меҳнатӣ дар Ҷумҳурии Тоҷикистон кадомҳоянд?", options: ["Рухсатии пардохтшаванда", "Рухсатии пардохтнашаванда", "Рухсатии иқтисодӣ", "Рухсатии ноҳиявӣ"], correct: [0, 1] },
+      { id: 128, type: 2, q: "Маҳбусон дар кадом калонияҳо ҷазои ҷиноятиро мегузаронанд?", options: ["Калонияҳои низомашон сахт", "Калонияҳои низомашон пурзур", "Калонияҳои низомашон махсус", "Калонияҳои низомашон Оддӣ"], correct: [0, 1, 2] },
+      { id: 129, type: 2, q: "Кадом ҳолатҳо ҷазои ҷиноятиро сабук менамояд?", options: ["Бори аввал содир кардани ҷиноят", "Ба гуноҳи худ иқрор шудан", "Ноболиғ будани ҷинояткор", "Такроран содир кардани ҷиноят"], correct: [0, 1, 2] },
+      { id: 130, type: 2, q: "Кадом ҳолатҳо ҷазои ҷиноятиро вазнин менамояд?", options: ["Содир кардани ҷиноят дар ҳолати мастӣ", "Бори аввал содир кардани ҷиноят", "Ноболиғ будани ҷинояткор", "Такроран содир кардани ҷиноят"], correct: [0, 3] },
+      { id: 131, type: 2, q: "Ҳуқуқи ҷиноятӣ аз кадом категорияҳо иборат аст?", options: ["Категорияи вазнин", "Категорияи махсусан вазнин", "Категорияи дараҷаи миёна", "Категорияи оддӣ"], correct: [0, 1, 2] },
+      { id: 132, type: 2, q: "Вазифаҳои ҳуқуқи ҷиноятӣ аз кадом қисмҳо иборат аст?", options: ["Ҳифзкунанда", "Тарбиякунанда", "Пешгирикунанда", "Манъкунанда"], correct: [0, 1, 2] },
+      { id: 133, type: 2, q: "Никоҳ дар кадом мақомотҳо бекор карда мешавад?", options: ["ШКД", "Суд", "САҲШ", "ВКД"], correct: [1, 2] },
+      { id: 134, type: 2, q: "Дар кадом ҳолатҳо никоҳ дар мақомоти САҲШ бекор карда мешавад?", options: ["Мавҷуд набудани фарзанди ноболиғ", "Розӣ будани ҳарду тараф", "Вуҷуд надоштани баҳси молумулкӣ", "Мавҷуд будани баҳси молумулкӣ"], correct: [0, 1, 2] },
+      { id: 135, type: 2, q: "Дар кадом ҳолатҳо никоҳ дар мақомоти Суд бекор карда мешавад?", options: ["Мавҷуд будани фарзанди ноболиғ", "Вуҷуд надоштани баҳси молумулкӣ", "Розӣ набудани яке аз тарафҳо", "Мавҷуд будани баҳси молумулкӣ"], correct: [0, 2, 3] },
+      { id: 136, type: 2, q: "Функсияҳои ҳуқуқи гумрук аз чиҳо иборат аст?", options: ["Танзимнамоӣ", "Ҳифзи иқтисодӣ", "Ҳифзи ҳуқуқӣ", "Ҳифзи иҷтимоӣ"], correct: [0, 2] },
+      { id: 137, type: 2, q: "Принсипҳои асосии фаъолияти гумрукии Ҷумҳурии Тоҷикистонро нишон диҳед.", options: ["Ягонагии сиёсати гумрукӣ", "Ягонагии қаламрави гумрукӣ", "Ягонагии қонунгузории гумрукӣ", "Пардохтҳои гумрукӣ"], correct: [0, 1, 2] },
+      { id: 138, type: 2, q: "Ба пардохтҳои гумрукӣ чиҳо дохил мешаванд?", options: ["Боҷи гумрукӣ", "Андоз аз арзиши иловашуда, ки ҳангоми воридоти мол ба қаламрави гумрукии ҶТ ситонида мешавад.", "Аксиз, ки ҳангоми воридоти мол ба қаламрави гумрукии ҶТ ситонида мешавад.", "Мақоми ваколатдор оид ба масъалаҳои фаъолияти гумрукӣ"], correct: [0, 1, 2] },
+      { id: 139, type: 2, q: "Аломатҳои андозро нишон диҳед.", options: ["Асоси пайдоиши онҳо сабабҳои якхела дорад.", "Ҳам ҳуқуқ, ҳам давлат зуҳуроти иҷтимоии аз ҷиҳати объективӣ зарур мебошанд.", "Мақсади онҳо умумист: муносибати ҷамъиятро ба тартиб даровардан", "Мақоми ваколатдор оид ба масъалаҳои фаъолияти гумрукӣ"], correct: [0, 1, 2] },
+      { id: 140, type: 2, q: "Дар Ҷумҳурии Тоҷикистон андозҳо ба чанд намуд ҷудо мешаванд?", options: ["Андозҳои вилоятӣ", "Андозҳои ҷумҳурӣ", "Андозҳои умумидавлатӣ", "Андозҳои маҳаллӣ"], correct: [2, 3] },
+      { id: 141, type: 2, q: "Функсияҳои андоз аз чиҳо иборат аст?", options: ["Функсияи танзимӣ", "Функсияи назоратӣ", "Функсияи таъминкунӣ", "Функсияи умумӣ"], correct: [0, 1] },
+      { id: 142, type: 2, q: "Қонуният дар фаъолияти соҳибкорӣ аз чиҳо иборат аст?", options: ["Таносуби воситаҳои ҳуқуқи хусусӣ ва ҳуқуқи умумӣ дар ҳуқуқи соҳибкорӣ", "Ягонагии фазои иқтисодӣ", "Танзими давлатии фаъолияти соҳибкорӣ", "Соҳибкории инфиродӣ"], correct: [0, 1, 2] },
+      { id: 143, type: 2, q: "Принсипҳои ҳуқуқи соҳибкорӣ аз чиҳо иборат аст?", options: ["Озодии фаъолияти соҳибкорӣ", "Озодии рақобат ва маҳдуд намудани фаъолияти инҳисорӣ дар бозори мол", "Гирифтани фоида ҳамчун мақсади асосии фаъолияти соҳибкорӣ", "Муаммоҳои экологиро ҳал намудан"], correct: [0, 1, 2] },
+      { id: 144, type: 2, q: "Шартҳои машғул шудан ба фаъолияти инфиродии соҳибкорӣ аз чиҳо иборат аст?", options: ["Қобилияти пурраи амалкунӣ", "Қайди давлатӣ ба ҳайси соҳибкори инфиродӣ", "Субъекти фаъолияти соҳибкорӣ", "Ягонагии фазои иқтисодӣ"], correct: [0, 1] },
+      { id: 145, type: 2, q: "Мазмуни мафҳуми ҳуқуқи меҳнат дар кадом ҷавобҳо акси худро ёфтааст?", options: ["Ҳуқуқи меҳнат соҳаи мустақили ҳуқуқ", "Ҳуқуқи меҳнат соҳаи қонунгузорӣ", "Ҳуқуқи меҳнат муносибатҳои ҷамъиятиро дар шароити бозори меҳнат ба танзим медарорад", "Ягонагии фазои иқтисодиро таъмин менамояд"], correct: [0, 1, 2] },
+      { id: 146, type: 2, q: "Шартномаи меҳнатӣ кадом вазифаҳоро иҷро мекунад?", options: ["Муносибатҳои меҳнатиро танзим менамояд", "Воситаи муайян намудани мақоми коркунон дар коллектив мебошад", "Ҳамчун шакли ҳуқуқии ташкили меҳнат дар корхонаҳо, муассисаҳо ва хоҷагиҳо баромад мекунад", "Ҳамчун шакли ҳуқуқии ташкили меҳнат"], correct: [0, 1, 2] },
+      { id: 147, type: 2, q: "Демократия (ҳокимияти халқ) дар чанд шакл зоҳир мегардад?", options: ["Демократияи бевосита", "Демократияи намояндагӣ", "Волоияти қонун", "Таҷзияи ҳокимияти давлатӣ"], correct: [0, 1] },
+      { id: 148, type: 2, q: "Нишонаҳои давлати дунявиро нишон диҳед.", options: ["Дар он ягон дину мазҳаби аз ҷониби давлат эътирофшуда вуҷуд надорад", "Ҳеҷ як дину мазҳаб ҳатмӣ ё худ афзалиятнок ҳисобида намешавад", "Низоми ягона ва шаҳрвандии ягона мавҷуд аст", "Далоли ҳуқуқи соҳибихтиёрӣ мебошад."], correct: [0, 1] },
+      { id: 149, type: 2, q: "Вазифаҳои Президенти Ҷумҳурии Тоҷикистонро нишон диҳед.", options: ["Сарвари Давлат", "Сарфармондеҳи Қувваҳои Мусаллаҳи Ҷумҳурии Тоҷикистон", "Раиси Шӯрои Амният", "Раиси СММ"], correct: [0, 1, 2] },
+      { id: 150, type: 2, q: "Соҳибихтиёрии ҶТ дар чиҳо акси худро меёбад?", options: ["Давлат самтҳои асосии сиёсати дохилӣ, яъне роҳу усулҳои тараққиётро дар соҳаи иқтисодӣ, иҷтимоӣ, фарҳангӣ, қонуният ва ғайраро мустақилона муайян менамояд.", "Давлат дар сиёсати хориҷӣ роҳу усулҳои муносибат бо давлатҳои хориҷӣ ва умуман ҷомеаи ҷаҳониро мустақилона муайян менамояд.", "Арзиши олӣ доштани ҳуқуқу озодиҳои инсонро нишон медиҳад.", "Масъулияти байниҳамдигарии давлат ва шахсро муайян менамояд."], correct: [0, 1] }
+    ];
+
+    const TILE_ICONS = [
+      "fa-scale-balanced",
+      "fa-landmark",
+      "fa-gavel",
+      "fa-book-atlas",
+      "fa-scroll",
+      "fa-shield-halved",
+      "fa-building-columns",
+      "fa-file-contract",
+      "fa-university",
+      "fa-award"
+    ];
+
+    const LOCAL_STORAGE_KEY = "huquq_course2_results_v1";
+
+    // Состояние приложения
+    const state = {
+      studentName: "",
+      studentSpecialty: "",
+      tiles: [],
+      activeTileIndex: null,
+      activeQuestionSlot: 0,
+      selectedIndices: [],
+      questionAnswered: false,
+      previousScreen: "welcome-screen",
+      cachedTeacherResults: []
+    };
+
+    // DOM-элементы
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+    const teacherDashboardScreen = document.getElementById("teacher-dashboard-screen");
+
+    const startForm = document.getElementById("start-form");
+    const studentNameInput = document.getElementById("student-name");
+    const studentSpecialtyInput = document.getElementById("student-specialty");
+    const btnStartQuiz = document.getElementById("btn-start-quiz");
+    const btnStartIcon = document.getElementById("btn-start-icon");
+    const formRequirementHint = document.getElementById("form-requirement-hint");
+
+    const displayStudentName = document.getElementById("display-student-name");
+    const displayStudentSpecialty = document.getElementById("display-student-specialty");
+    const tilesGrid = document.getElementById("tiles-grid");
+
+    const statTiles = document.getElementById("stat-tiles");
+    const statQuestions = document.getElementById("stat-questions");
+    const statScore = document.getElementById("stat-score");
+    const progressBar = document.getElementById("progress-bar");
+    const btnShowResultsEarly = document.getElementById("btn-show-results-early");
+
+    const questionModal = document.getElementById("question-modal");
+    const modalTileBadge = document.getElementById("modal-tile-badge");
+    const modalQStep = document.getElementById("modal-q-step");
+    const modalQTypeBadge = document.getElementById("modal-q-type-badge");
+    const modalQOriginalNum = document.getElementById("modal-q-original-num");
+    const stepPill1 = document.getElementById("step-pill-1");
+    const stepPill2 = document.getElementById("step-pill-2");
+    const modalQuestionText = document.getElementById("modal-question-text");
+    const modalOptionsList = document.getElementById("modal-options-list");
+    const modalFeedback = document.getElementById("modal-feedback");
+    const modalFeedbackIcon = document.getElementById("modal-feedback-icon");
+    const modalFeedbackTitle = document.getElementById("modal-feedback-title");
+    const modalFeedbackDesc = document.getElementById("modal-feedback-desc");
+    const btnConfirmAnswer = document.getElementById("btn-confirm-answer");
+    const btnNextInTile = document.getElementById("btn-next-in-tile");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+
+    // Toast-уведомление
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      text.textContent = message;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3400);
+    }
+
+    // Проверка заполнения обязательных полей (Имя + Код профессии)
+    function validateRegistrationInputs() {
+      const nameVal = studentNameInput.value.trim();
+      const specVal = studentSpecialtyInput.value.trim();
+      const isValid = nameVal.length >= 2 && specVal.length >= 2;
+
+      if (isValid) {
+        btnStartQuiz.className = "w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-extrabold text-base sm:text-lg shadow-xl shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-[0.99] transition-all flex items-center justify-center gap-3 cursor-pointer";
+        btnStartIcon.className = "fa-solid fa-arrow-right";
+        formRequirementHint.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span class="text-emerald-300">Маълумот пурра аст. Шумо метавонед тестро оғоз кунед!</span>`;
+      } else {
+        btnStartQuiz.className = "w-full py-4 px-6 rounded-2xl bg-slate-700/70 text-slate-400 font-extrabold text-base sm:text-lg transition-all flex items-center justify-center gap-3 cursor-not-allowed";
+        btnStartIcon.className = "fa-solid fa-lock";
+        formRequirementHint.innerHTML = `<i class="fa-solid fa-lock text-amber-400"></i><span>Бе ворид кардани ном ва коди ихтисос тест оғоз намешавад.</span>`;
+      }
+
+      return isValid;
+    }
+
+    studentNameInput.addEventListener("input", () => {
+      studentNameInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
+      validateRegistrationInputs();
+    });
+
+    studentSpecialtyInput.addEventListener("input", () => {
+      studentSpecialtyInput.classList.remove("border-rose-500", "ring-2", "ring-rose-500/30");
+      validateRegistrationInputs();
+    });
+
+    // Перемешивание массива
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Инициализация новой сессии из 10 3D-квадратов (по 2 вопроса в каждом)
+    function initNewTestSession() {
+      const shuffledBank = shuffleArray(QUESTION_BANK);
+      const selected20 = shuffledBank.slice(0, 20);
+
+      state.tiles = [];
+      for (let i = 0; i < 10; i++) {
+        state.tiles.push({
+          index: i,
+          questions: [selected20[i * 2], selected20[i * 2 + 1]],
+          results: [null, null],
+          userAnswers: [[], []]
+        });
+      }
+
+      state.activeTileIndex = null;
+      state.activeQuestionSlot = 0;
+      state.selectedIndices = [];
+      state.questionAnswered = false;
+
+      displayStudentName.textContent = state.studentName;
+      displayStudentSpecialty.textContent = `Ихтисос: ${state.studentSpecialty}`;
+      updateStats();
+      renderTilesGrid();
+    }
+
+    // Обновление прогресса и баллов
+    function updateStats() {
+      let completedTiles = 0;
+      let answeredQuestions = 0;
+      let correctScore = 0;
+
+      state.tiles.forEach(tile => {
+        const q1Done = tile.results[0] !== null;
+        const q2Done = tile.results[1] !== null;
+        if (q1Done && q2Done) completedTiles++;
+        if (q1Done) {
+          answeredQuestions++;
+          if (tile.results[0] === true) correctScore++;
+        }
+        if (q2Done) {
+          answeredQuestions++;
+          if (tile.results[1] === true) correctScore++;
+        }
+      });
+
+      statTiles.textContent = `${completedTiles} / 10`;
+      statQuestions.textContent = `${answeredQuestions} / 20`;
+      statScore.textContent = `${correctScore}`;
+
+      const percent = Math.round((answeredQuestions / 20) * 100);
+      progressBar.style.width = `${percent}%`;
+
+      if (completedTiles === 10) {
+        btnShowResultsEarly.classList.remove("hidden");
+      } else {
+        btnShowResultsEarly.classList.add("hidden");
+      }
+    }
+
+    // Отрисовка 10 3D-квадратов
+    function renderTilesGrid() {
+      tilesGrid.innerHTML = "";
+
+      state.tiles.forEach((tile, idx) => {
+        const q1 = tile.results[0];
+        const q2 = tile.results[1];
+        const isCompleted = q1 !== null && q2 !== null;
+        const isInProgress = (q1 !== null && q2 === null);
+        const tileScore = (q1 === true ? 1 : 0) + (q2 === true ? 1 : 0);
+
+        let cardStyle = "bg-gradient-to-br from-royal-800 via-royal-900 to-royal-950 border-white/15 hover:border-amber-400/60";
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300">2 савол</span>`;
+        let extraClass = "";
+        let iconColor = "text-amber-400";
+
+        if (isCompleted) {
+          if (tileScore === 2) {
+            cardStyle = "bg-gradient-to-br from-emerald-900/90 via-emerald-950 to-royal-950 border-emerald-400/50";
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30"><i class="fa-solid fa-check-double mr-1"></i>2 / 2</span>`;
+            extraClass = "completed-perfect";
+            iconColor = "text-emerald-400";
+          } else if (tileScore === 1) {
+            cardStyle = "bg-gradient-to-br from-amber-900/80 via-royal-900 to-royal-950 border-amber-400/50";
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30"><i class="fa-solid fa-check mr-1"></i>1 / 2</span>`;
+            extraClass = "completed-partial";
+            iconColor = "text-amber-300";
+          } else {
+            cardStyle = "bg-gradient-to-br from-rose-950/90 via-royal-950 to-royal-950 border-rose-500/50";
+            statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"><i class="fa-solid fa-xmark mr-1"></i>0 / 2</span>`;
+            extraClass = "completed-zero";
+            iconColor = "text-rose-400";
+          }
+        } else if (isInProgress) {
+          cardStyle = "bg-gradient-to-br from-sky-900/80 via-royal-900 to-royal-950 border-sky-400/60";
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-400/20 text-sky-300 border border-sky-400/30 animate-pulse">1 / 2 тайёр</span>`;
+          iconColor = "text-sky-400";
+        }
+
+        const tileBtn = document.createElement("button");
+        tileBtn.type = "button";
+        tileBtn.className = `tile-3d ${extraClass} ${cardStyle} border rounded-3xl p-4 sm:p-5 aspect-square flex flex-col justify-between text-left group`;
+        tileBtn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center font-extrabold text-sm sm:text-base text-white group-hover:bg-amber-400 group-hover:text-slate-950 transition-colors">
+              ${idx + 1}
+            </span>
+            ${statusBadge}
+          </div>
+
+          <div class="my-auto flex flex-col items-center justify-center text-center py-2">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+              <i class="fa-solid ${TILE_ICONS[idx]} text-xl sm:text-2xl ${iconColor}"></i>
+            </div>
+            <span class="text-xs sm:text-sm font-bold text-slate-100">
+              ${isCompleted ? "Анҷом ёфт" : isInProgress ? "Идома додан" : "Квадрати №" + (idx + 1)}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5 w-full pt-1">
+            <div class="h-1.5 flex-1 rounded-full ${q1 === null ? 'bg-white/15' : q1 ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
+            <div class="h-1.5 flex-1 rounded-full ${q2 === null ? 'bg-white/15' : q2 ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
+          </div>
+        `;
+
+        tileBtn.addEventListener("click", () => handleTileClick(idx));
+        tilesGrid.appendChild(tileBtn);
+      });
+    }
+
+    function handleTileClick(tileIdx) {
+      const tile = state.tiles[tileIdx];
+
+      if (tile.results[0] !== null && tile.results[1] !== null) {
+        showToast(`Квадрати №${tileIdx + 1} аллакай ҷавоб дода шудааст! Дигар квадратро интихоб кунед.`);
+        return;
+      }
+
+      state.activeTileIndex = tileIdx;
+      state.activeQuestionSlot = tile.results[0] === null ? 0 : 1;
+      openQuestionModal();
+    }
+
+    function openQuestionModal() {
+      const tile = state.tiles[state.activeTileIndex];
+      const slot = state.activeQuestionSlot;
+      const questionObj = tile.questions[slot];
+
+      state.selectedIndices = [];
+      state.questionAnswered = false;
+
+      modalTileBadge.textContent = `#${state.activeTileIndex + 1}`;
+      modalQStep.textContent = `Саволи ${slot + 1} аз 2`;
+      modalQOriginalNum.textContent = `Саволи №${questionObj.id} аз маҷмӯаи «Ҳуқуқ»`;
+
+      const isMulti = questionObj.type === 2 || questionObj.correct.length > 1;
+      if (isMulti) {
+        modalQTypeBadge.textContent = "Якчанд ҷавоби дуруст";
+        modalQTypeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30";
+      } else {
+        modalQTypeBadge.textContent = "Як ҷавоби дуруст";
+        modalQTypeBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30";
+      }
+
+      stepPill1.className = `flex-1 h-2 rounded-full transition-all ${slot === 0 ? "bg-amber-400" : (tile.results[0] ? "bg-emerald-400" : "bg-rose-500")}`;
+      stepPill2.className = `flex-1 h-2 rounded-full transition-all ${slot === 1 ? "bg-amber-400" : "bg-slate-700"}`;
+
+      modalQuestionText.textContent = questionObj.q;
+
+      modalFeedback.classList.add("hidden");
+      btnNextInTile.classList.add("hidden");
+      btnConfirmAnswer.classList.remove("hidden");
+
+      renderOptions(questionObj, isMulti);
+
+      questionModal.classList.remove("hidden");
+      questionModal.classList.add("flex");
+    }
+
+    function renderOptions(questionObj, isMulti) {
+      modalOptionsList.innerHTML = "";
+      const letters = ["А", "Б", "В", "Г", "Д"];
+
+      questionObj.options.forEach((optText, idx) => {
+        const isSelected = state.selectedIndices.includes(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.idx = idx;
+
+        btn.className = `option-item w-full text-left p-3.5 sm:p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer ${
+          isSelected
+            ? "bg-amber-400/15 border-amber-400 text-white shadow-md shadow-amber-500/10"
+            : "bg-royal-950/70 border-white/10 hover:border-white/30 text-slate-200 hover:bg-royal-900/90"
+        }`;
+
+        const indicatorHtml = isMulti
+          ? `<span class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${
+              isSelected ? "bg-amber-400 border-amber-400 text-slate-950" : "border-slate-500 text-slate-400"
+            }">${isSelected ? '<i class="fa-solid fa-check"></i>' : letters[idx]}</span>`
+          : `<span class="w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold ${
+              isSelected ? "bg-amber-400 border-amber-400 text-slate-950" : "border-slate-500 text-slate-400"
+            }">${letters[idx]}</span>`;
+
+        btn.innerHTML = `
+          ${indicatorHtml}
+          <span class="text-sm sm:text-base font-medium leading-snug">${optText}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (state.questionAnswered) return;
+          if (isMulti) {
+            if (state.selectedIndices.includes(idx)) {
+              state.selectedIndices = state.selectedIndices.filter(i => i !== idx);
+            } else {
+              state.selectedIndices.push(idx);
+            }
+          } else {
+            state.selectedIndices = [idx];
+          }
+          renderOptions(questionObj, isMulti);
+        });
+
+        modalOptionsList.appendChild(btn);
+      });
+    }
+
+    // Проверка ответа
+    btnConfirmAnswer.addEventListener("click", () => {
+      if (state.questionAnswered) return;
+
+      if (state.selectedIndices.length === 0) {
+        showToast("Лутфан, аввал варианти ҷавобро интихоб намоед!");
+        return;
+      }
+
+      const tile = state.tiles[state.activeTileIndex];
+      const slot = state.activeQuestionSlot;
+      const questionObj = tile.questions[slot];
+
+      state.questionAnswered = true;
+      tile.userAnswers[slot] = [...state.selectedIndices];
+
+      const sortedSelected = [...state.selectedIndices].sort((a, b) => a - b);
+      const sortedCorrect = [...questionObj.correct].sort((a, b) => a - b);
+
+      let isCorrect = false;
+      if (questionObj.type === 1) {
+        isCorrect = questionObj.correct.includes(sortedSelected[0]);
+      } else {
+        isCorrect =
+          sortedSelected.length === sortedCorrect.length &&
+          sortedSelected.every((val, index) => val === sortedCorrect[index]);
+      }
+
+      tile.results[slot] = isCorrect;
+
+      const optionButtons = modalOptionsList.querySelectorAll(".option-item");
+      optionButtons.forEach((btn, idx) => {
+        btn.classList.remove("cursor-pointer", "hover:border-white/30");
+        const isRightOption = questionObj.correct.includes(idx);
+        const wasPicked = state.selectedIndices.includes(idx);
+
+        if (isRightOption) {
+          btn.className = "option-item w-full text-left p-3.5 sm:p-4 rounded-2xl border bg-emerald-500/20 border-emerald-400 text-emerald-100 flex items-start gap-3.5";
+          btn.querySelector("span:first-child").className = "w-6 h-6 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold";
+          btn.querySelector("span:first-child").innerHTML = '<i class="fa-solid fa-check"></i>';
+        } else if (wasPicked && !isRightOption) {
+          btn.className = "option-item w-full text-left p-3.5 sm:p-4 rounded-2xl border bg-rose-500/20 border-rose-400 text-rose-100 flex items-start gap-3.5";
+          btn.querySelector("span:first-child").className = "w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold";
+          btn.querySelector("span:first-child").innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        } else {
+          btn.className = "option-item w-full text-left p-3.5 sm:p-4 rounded-2xl border bg-royal-950/40 border-white/5 text-slate-500 flex items-start gap-3.5 opacity-65";
+        }
+      });
+
+      modalFeedback.classList.remove("hidden");
+      if (isCorrect) {
+        modalFeedback.className = "rounded-2xl p-4 mb-5 border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 text-sm";
+        modalFeedbackIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg mt-0.5";
+        modalFeedbackTitle.textContent = "Офарин! Ҷавоби шумо дуруст аст.";
+        modalFeedbackDesc.textContent = "+1 хол ба ҳисоби шумо илова карда шуд.";
+      } else {
+        const correctTexts = questionObj.correct.map(i => questionObj.options[i]).join("; ");
+        modalFeedback.className = "rounded-2xl p-4 mb-5 border bg-rose-500/15 border-rose-400/40 text-rose-200 text-sm";
+        modalFeedbackIcon.className = "fa-solid fa-circle-xmark text-rose-400 text-lg mt-0.5";
+        modalFeedbackTitle.textContent = "Ҷавоби нодуруст!";
+        modalFeedbackDesc.textContent = `Ҷавоби дуруст: ${correctTexts}`;
+      }
+
+      if (slot === 0) {
+        stepPill1.className = `flex-1 h-2 rounded-full transition-all ${isCorrect ? "bg-emerald-400" : "bg-rose-500"}`;
+      } else {
+        stepPill2.className = `flex-1 h-2 rounded-full transition-all ${isCorrect ? "bg-emerald-400" : "bg-rose-500"}`;
+      }
+
+      btnConfirmAnswer.classList.add("hidden");
+      btnNextInTile.classList.remove("hidden");
+
+      if (slot === 0) {
+        btnNextInTile.innerHTML = `<span>Гузаштан ба саволи 2-юм</span> <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+      } else {
+        const allDone = state.tiles.every(t => t.results[0] !== null && t.results[1] !== null);
+        btnNextInTile.innerHTML = allDone
+          ? `<span>Дидани натиҷаи ниҳоӣ</span> <i class="fa-solid fa-trophy ml-1.5"></i>`
+          : `<span>Бастани квадрат ва идома</span> <i class="fa-solid fa-grid-2 ml-1.5"></i>`;
+      }
+
+      updateStats();
+      renderTilesGrid();
+    });
+
+    btnNextInTile.addEventListener("click", () => {
+      if (state.activeQuestionSlot === 0) {
+        state.activeQuestionSlot = 1;
+        openQuestionModal();
+      } else {
+        closeQuestionModal();
+        const allDone = state.tiles.every(t => t.results[0] !== null && t.results[1] !== null);
+        if (allDone) {
+          showFinalResults();
+        }
+      }
+    });
+
+    function closeQuestionModal() {
+      questionModal.classList.add("hidden");
+      questionModal.classList.remove("flex");
+      renderTilesGrid();
+    }
+
+    btnCloseModal.addEventListener("click", closeQuestionModal);
+    questionModal.addEventListener("click", (e) => {
+      if (e.target === questionModal) closeQuestionModal();
+    });
+
+    // Обработка старта теста (строгая проверка обоих полей)
+    startForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = studentNameInput.value.trim();
+      const rawSpecialty = studentSpecialtyInput.value.trim();
+
+      if (rawName.length < 2 && rawSpecialty.length < 2) {
+        studentNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
+        studentSpecialtyInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
+        showToast("Ному насаб ва коди ихтисосро ҳатман ворид кунед!");
+        studentNameInput.focus();
+        return;
+      }
+
+      if (rawName.length < 2) {
+        studentNameInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
+        showToast("Лутфан, ному насаби худро ворид кунед!");
+        studentNameInput.focus();
+        return;
+      }
+
+      if (rawSpecialty.length < 2) {
+        studentSpecialtyInput.classList.add("border-rose-500", "ring-2", "ring-rose-500/30");
+        showToast("Лутфан, коди ихтисоси худро ворид кунед!");
+        studentSpecialtyInput.focus();
+        return;
+      }
+
+      state.studentName = rawName;
+      state.studentSpecialty = rawSpecialty;
+
+      welcomeScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      teacherDashboardScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      initNewTestSession();
+    });
+
+    // Сохранение результата в localStorage и Firebase Firestore (если настроен)
+    async function saveStudentResult(record) {
+      // 1. Локальное сохранение
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        existing.unshift(record);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
+      } catch (err) {
+        console.error("LocalStorage save error:", err);
+      }
+
+      // 2. Облачное сохранение в Firebase Firestore
+      if (db && firestoreAddDoc && firestoreCollection) {
+        try {
+          await firestoreAddDoc(firestoreCollection(db, "huquq_results"), record);
+        } catch (err) {
+          console.error("Firestore save error:", err);
+        }
+      }
+    }
+
+    // Показ итогового экрана
+    async function showFinalResults() {
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      let correctCount = 0;
+      state.tiles.forEach(tile => {
+        if (tile.results[0] === true) correctCount++;
+        if (tile.results[1] === true) correctCount++;
+      });
+
+      const percentage = Math.round((correctCount / 20) * 100);
+      let gradeText = "Ғайриқаноатбахш (2)";
+      let gradeColor = "text-rose-400";
+
+      if (percentage >= 90) {
+        gradeText = "Аъло (5)";
+        gradeColor = "text-emerald-400";
+      } else if (percentage >= 75) {
+        gradeText = "Хуб (4)";
+        gradeColor = "text-sky-400";
+      } else if (percentage >= 50) {
+        gradeText = "Қаноатбахш (3)";
+        gradeColor = "text-amber-400";
+      }
+
+      const now = new Date();
+      const formattedDate = now.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const resultRecord = {
+        name: state.studentName,
+        specialty: state.studentSpecialty,
+        score: correctCount,
+        total: 20,
+        percentage,
+        grade: gradeText,
+        date: formattedDate,
+        timestamp: Date.now()
+      };
+
+      await saveStudentResult(resultRecord);
+
+      document.getElementById("result-student-name").textContent = state.studentName;
+      document.getElementById("result-student-specialty").textContent = `Коди ихтисос: ${state.studentSpecialty}`;
+      document.getElementById("result-score-fraction").textContent = `${correctCount} / 20`;
+      document.getElementById("result-percentage").textContent = `${percentage}%`;
+
+      const gradeEl = document.getElementById("result-grade-label");
+      gradeEl.textContent = gradeText;
+      gradeEl.className = `text-2xl font-extrabold ${gradeColor}`;
+
+      // Разбор ответов
+      const reviewList = document.getElementById("results-review-list");
+      reviewList.innerHTML = "";
+
+      state.tiles.forEach((tile, tIdx) => {
+        [0, 1].forEach(slot => {
+          const qObj = tile.questions[slot];
+          const isOk = tile.results[slot] === true;
+          const userSelectedText = tile.userAnswers[slot].map(i => qObj.options[i]).join("; ") || "Ҷавоб дода нашуд";
+          const correctText = qObj.correct.map(i => qObj.options[i]).join("; ");
+
+          const item = document.createElement("div");
+          item.className = `rounded-2xl p-4 border ${
+            isOk ? "bg-emerald-950/30 border-emerald-500/30" : "bg-rose-950/30 border-rose-500/30"
+          }`;
+
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-400">
+                Квадрати №${tIdx + 1} • Саволи ${slot + 1} (База №${qObj.id})
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                isOk ? "bg-emerald-400/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
+              }">
+                ${isOk ? "Дуруст (+1)" : "Нодуруст (0)"}
+              </span>
+            </div>
+            <p class="text-sm font-semibold text-white mb-2">${qObj.q}</p>
+            <div class="text-xs space-y-1">
+              <p class="${isOk ? "text-emerald-300" : "text-rose-300"}">
+                <strong>Ҷавоби шумо:</strong> ${userSelectedText}
+              </p>
+              ${!isOk ? `<p class="text-emerald-300"><strong>Ҷавоби дуруст:</strong> ${correctText}</p>` : ""}
+            </div>
+          `;
+          reviewList.appendChild(item);
+        });
+      });
+    }
+
+    btnShowResultsEarly.addEventListener("click", showFinalResults);
+
+    document.getElementById("btn-new-round").addEventListener("click", () => {
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      initNewTestSession();
+    });
+
+    document.getElementById("btn-change-student").addEventListener("click", () => {
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      welcomeScreen.classList.remove("hidden");
+      studentNameInput.value = "";
+      studentSpecialtyInput.value = "";
+      validateRegistrationInputs();
+      studentNameInput.focus();
+    });
+
+    // =========================================================
+    // ЛОГИКА КАБИНЕТА ПРЕПОДАВАТЕЛЯ
+    // =========================================================
+    const teacherPinModal = document.getElementById("teacher-pin-modal");
+    const teacherPinForm = document.getElementById("teacher-pin-form");
+    const teacherPinInput = document.getElementById("teacher-pin-input");
+    const teacherTableBody = document.getElementById("teacher-table-body");
+    const teacherSearchInput = document.getElementById("teacher-search-input");
+
+    function openTeacherPinModal(fromScreen) {
+      state.previousScreen = fromScreen;
+      teacherPinInput.value = "";
+      teacherPinModal.classList.remove("hidden");
+      teacherPinModal.classList.add("flex");
+      setTimeout(() => teacherPinInput.focus(), 80);
+    }
+
+    document.getElementById("btn-open-teacher-login-top").addEventListener("click", () => openTeacherPinModal("welcome-screen"));
+    document.getElementById("btn-open-teacher-login-quiz").addEventListener("click", () => openTeacherPinModal("quiz-screen"));
+
+    document.getElementById("btn-close-pin-modal").addEventListener("click", () => {
+      teacherPinModal.classList.add("hidden");
+      teacherPinModal.classList.remove("flex");
+    });
+
+    teacherPinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (teacherPinInput.value.trim() !== TEACHER_PIN) {
+        showToast("PIN-рамз нодуруст аст! Рамзи пешфарз: 2026");
+        teacherPinInput.value = "";
+        teacherPinInput.focus();
+        return;
+      }
+
+      teacherPinModal.classList.add("hidden");
+      teacherPinModal.classList.remove("flex");
+
+      welcomeScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      teacherDashboardScreen.classList.remove("hidden");
+
+      await loadAndRenderTeacherResults();
+    });
+
+    async function loadAndRenderTeacherResults() {
+      let records = [];
+
+      // Загружаем из Firebase Firestore, если подключено
+      if (db && firestoreGetDocs && firestoreCollection) {
+        try {
+          const q = firestoreQuery(firestoreCollection(db, "huquq_results"), firestoreOrderBy("timestamp", "desc"));
+          const snapshot = await firestoreGetDocs(q);
+          snapshot.forEach(doc => records.push(doc.data()));
+        } catch (err) {
+          console.error("Error reading Firestore:", err);
+        }
+      }
+
+      // Если облако не подключено или пусто — читаем из localStorage
+      if (records.length === 0) {
+        try {
+          records = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "[]");
+        } catch (err) {
+          records = [];
+        }
+      }
+
+      state.cachedTeacherResults = records;
+      renderTeacherTable(records);
+    }
+
+    function renderTeacherTable(records) {
+      const total = records.length;
+      const avgScore = total > 0
+        ? (records.reduce((acc, r) => acc + Number(r.score || 0), 0) / total).toFixed(1)
+        : "0";
+      const excellentCount = records.filter(r => Number(r.percentage) >= 90).length;
+
+      document.getElementById("teacher-stat-total").textContent = total;
+      document.getElementById("teacher-stat-avg").textContent = `${avgScore} / 20`;
+      document.getElementById("teacher-stat-excellent").textContent = excellentCount;
+
+      teacherTableBody.innerHTML = "";
+
+      if (records.length === 0) {
+        teacherTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 px-4 text-center text-slate-400">
+              Ҳоло ягон донишҷӯ тестро насупоридааст.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      records.forEach((rec, index) => {
+        let gradeBadge = "bg-rose-500/20 text-rose-300 border-rose-500/30";
+        if (rec.percentage >= 90) gradeBadge = "bg-emerald-500/20 text-emerald-300 border-emerald-400/30";
+        else if (rec.percentage >= 75) gradeBadge = "bg-sky-500/20 text-sky-300 border-sky-400/30";
+        else if (rec.percentage >= 50) gradeBadge = "bg-amber-400/20 text-amber-300 border-amber-400/30";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-white/5 transition-colors";
+        tr.innerHTML = `
+          <td class="py-3.5 px-4 font-bold text-slate-400">${index + 1}</td>
+          <td class="py-3.5 px-4 font-semibold text-white">${rec.name}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500/15 text-sky-300 border border-sky-400/25">
+              ${rec.specialty || "—"}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 font-extrabold text-amber-400">${rec.score} / 20</td>
+          <td class="py-3.5 px-4 font-bold text-slate-200">${rec.percentage}%</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${gradeBadge}">
+              ${rec.grade}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-400 whitespace-nowrap">${rec.date}</td>
+        `;
+        teacherTableBody.appendChild(tr);
+      });
+    }
+
+    // Фильтрация по имени и коду специальности
+    teacherSearchInput.addEventListener("input", () => {
+      const q = teacherSearchInput.value.trim().toLowerCase();
+      const filtered = state.cachedTeacherResults.filter(r =>
+        (r.name && r.name.toLowerCase().includes(q)) ||
+        (r.specialty && r.specialty.toLowerCase().includes(q))
+      );
+      renderTeacherTable(filtered);
+    });
+
+    // Экспорт в CSV / Excel с поддержкой таджикского алфавита (UTF-8 BOM)
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      if (state.cachedTeacherResults.length === 0) {
+        showToast("Барои боргирӣ рӯйхат холӣ аст!");
+        return;
+      }
+
+      const headers = ["№", "Ному насаб", "Коди ихтисос", "Хол (аз 20)", "Фоиз (%)", "Баҳо", "Сана ва вақт"];
+      const rows = state.cachedTeacherResults.map((r, i) => [
+        i + 1,
+        `"${(r.name || "").replace(/"/g, '""')}"`,
+        `"${(r.specialty || "").replace(/"/g, '""')}"`,
+        r.score,
+        `${r.percentage}%`,
+        `"${(r.grade || "").replace(/"/g, '""')}"`,
+        `"${(r.date || "").replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(e => e.join(";"))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `natijai_huquq_kursi2_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    // Очистка локальной истории результатов
+    document.getElementById("btn-clear-results").addEventListener("click", () => {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      state.cachedTeacherResults = [];
+      renderTeacherTable([]);
+      showToast("Рӯйхати натиҷаҳои маҳаллӣ тоза карда шуд.");
+    });
+
+    // Выход из кабинета преподавателя
+    document.getElementById("btn-exit-teacher").addEventListener("click", () => {
+      teacherDashboardScreen.classList.add("hidden");
+      document.getElementById(state.previousScreen).classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
